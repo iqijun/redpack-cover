@@ -3,18 +3,2651 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>微信红包封面在线设计平台（2027丁未羊年主题）</title>
+  <title>微信红包封面在线设计平台</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
   <style>
-    body { margin: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; background: #fff5f5; color: #7f1d1d; display: flex; min-height: 100vh; align-items: center; justify-content: center; }
-    .card { background: #fff; border: 1px solid #fecaca; border-radius: 16px; padding: 32px 40px; max-width: 480px; text-align: center; box-shadow: 0 10px 25px rgba(185,28,28,.08); }
-    h1 { margin: 0 0 12px; font-size: 22px; }
-    p { margin: 0; line-height: 1.6; color: #991b1b; }
+    * { box-sizing: border-box; }
+    html, body {
+      margin: 0;
+      padding: 0;
+      height: 100%;
+      font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Inter", "Segoe UI", sans-serif;
+      background-color: #F4F5F7;
+      color: #1F2937;
+    }
+    .canvas-stage-bg {
+      background-color: #ECEDF0;
+      background-image:
+        radial-gradient(#D1D5DB 1px, transparent 1px);
+      background-size: 16px 16px;
+    }
+    .slim-scroll::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    .slim-scroll::-webkit-scrollbar-track {
+      background: transparent;
+    }
+    .slim-scroll::-webkit-scrollbar-thumb {
+      background: #D1D5DB;
+      border-radius: 9999px;
+    }
+    .slim-scroll::-webkit-scrollbar-thumb:hover {
+      background: #9CA3AF;
+    }
+    .tab-btn.active {
+      color: #DC2626;
+      background-color: #FEF2F2;
+      border-right: 2px solid #DC2626;
+    }
+    @media (max-width: 1023px) {
+      .tab-btn.active {
+        border-right: none;
+        border-bottom: 2px solid #DC2626;
+      }
+    }
+    input[type="range"] {
+      accent-color: #DC2626;
+    }
   </style>
 </head>
-<body>
-  <div class="card">
-    <h1>微信红包封面在线设计平台</h1>
-    <p>2027 丁未羊年主题占位页面，完整应用代码即将上线。</p>
+<body class="flex flex-col min-h-screen lg:h-screen lg:overflow-hidden">
+
+  <!-- Top Toolbar -->
+  <header class="h-14 bg-white border-b border-gray-200 px-3 sm:px-4 flex items-center justify-between gap-2 shrink-0 z-20 shadow-sm">
+    <div class="flex items-center gap-2.5 min-w-0">
+      <div class="w-8 h-8 rounded-lg bg-gradient-to-br from-red-600 to-red-700 flex items-center justify-center shadow-sm shrink-0">
+        <span class="text-amber-300 font-bold text-sm leading-none">福</span>
+      </div>
+      <div class="flex items-center gap-2 min-w-0">
+        <h1 class="text-sm sm:text-base font-semibold text-gray-900 truncate">微信红包封面在线设计平台</h1>
+        <span class="hidden md:inline-flex items-center px-2 py-0.5 rounded-full text-xs font-medium bg-red-50 text-red-700 border border-red-100 shrink-0">
+          957 × 1278 px
+        </span>
+      </div>
+    </div>
+
+    <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
+      <!-- Undo / Redo -->
+      <div class="flex items-center bg-gray-100 rounded-lg p-0.5 border border-gray-200">
+        <button id="btnUndo" type="button" title="撤销 (Ctrl+Z)" class="p-1.5 rounded-md text-gray-600 hover:text-gray-900 hover:bg-white disabled:opacity-35 disabled:hover:bg-transparent transition">
+          <i data-lucide="undo-2" class="w-4 h-4"></i>
+        </button>
+        <button id="btnRedo" type="button" title="重做 (Ctrl+Y)" class="p-1.5 rounded-md text-gray-600 hover:text-gray-900 hover:bg-white disabled:opacity-35 disabled:hover:bg-transparent transition">
+          <i data-lucide="redo-2" class="w-4 h-4"></i>
+        </button>
+      </div>
+
+      <!-- Safe Zone Toggle -->
+      <button id="btnSafeZone" type="button" class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-medium border transition bg-amber-50 text-amber-800 border-amber-200 hover:bg-amber-100">
+        <i data-lucide="shield-alert" class="w-3.5 h-3.5"></i>
+        <span class="hidden sm:inline">安全区参考线</span>
+      </button>
+
+      <!-- Zoom Control -->
+      <div class="hidden sm:flex items-center bg-gray-100 rounded-lg p-0.5 border border-gray-200">
+        <button id="btnZoomOut" type="button" title="缩小" class="p-1.5 rounded-md text-gray-600 hover:text-gray-900 hover:bg-white transition">
+          <i data-lucide="minus" class="w-3.5 h-3.5"></i>
+        </button>
+        <button id="btnZoomReset" type="button" title="点击适应窗口" class="px-2 py-1 text-xs font-medium text-gray-700 min-w-[48px] text-center hover:text-red-600 transition">
+          42%
+        </button>
+        <button id="btnZoomIn" type="button" title="放大" class="p-1.5 rounded-md text-gray-600 hover:text-gray-900 hover:bg-white transition">
+          <i data-lucide="plus" class="w-3.5 h-3.5"></i>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main 3-Column Workspace -->
+  <div class="flex-1 flex flex-col lg:flex-row lg:overflow-hidden">
+
+    <!-- Left Sidebar: Material Panel -->
+    <aside class="w-full lg:w-[330px] bg-white border-b lg:border-b-0 lg:border-r border-gray-200 flex flex-col lg:flex-row shrink-0 lg:overflow-hidden">
+      <!-- Vertical Icon Tabs (Horizontal on narrow screens) -->
+      <nav class="flex lg:flex-col w-full lg:w-16 border-b lg:border-b-0 lg:border-r border-gray-200 bg-gray-50 shrink-0 overflow-x-auto lg:overflow-y-auto" aria-label="素材工具栏">
+        <button type="button" data-tab="templates" class="tab-btn active flex-1 lg:flex-none flex flex-col items-center justify-center gap-1 py-2.5 px-2 text-[11px] font-medium text-gray-600 hover:text-red-600 transition min-w-[56px]">
+          <i data-lucide="layout-template" class="w-4 h-4"></i>
+          <span>模板</span>
+        </button>
+        <button type="button" data-tab="upload" class="tab-btn flex-1 lg:flex-none flex flex-col items-center justify-center gap-1 py-2.5 px-2 text-[11px] font-medium text-gray-600 hover:text-red-600 transition min-w-[56px]">
+          <i data-lucide="image-plus" class="w-4 h-4"></i>
+          <span>上传</span>
+        </button>
+        <button type="button" data-tab="text" class="tab-btn flex-1 lg:flex-none flex flex-col items-center justify-center gap-1 py-2.5 px-2 text-[11px] font-medium text-gray-600 hover:text-red-600 transition min-w-[56px]">
+          <i data-lucide="type" class="w-4 h-4"></i>
+          <span>文字</span>
+        </button>
+        <button type="button" data-tab="stickers" class="tab-btn flex-1 lg:flex-none flex flex-col items-center justify-center gap-1 py-2.5 px-2 text-[11px] font-medium text-gray-600 hover:text-red-600 transition min-w-[56px]">
+          <i data-lucide="sparkles" class="w-4 h-4"></i>
+          <span>贴纸</span>
+        </button>
+        <button type="button" data-tab="background" class="tab-btn flex-1 lg:flex-none flex flex-col items-center justify-center gap-1 py-2.5 px-2 text-[11px] font-medium text-gray-600 hover:text-red-600 transition min-w-[56px]">
+          <i data-lucide="palette" class="w-4 h-4"></i>
+          <span>背景</span>
+        </button>
+        <button type="button" data-tab="layers" class="tab-btn flex-1 lg:flex-none flex flex-col items-center justify-center gap-1 py-2.5 px-2 text-[11px] font-medium text-gray-600 hover:text-red-600 transition min-w-[56px]">
+          <i data-lucide="layers" class="w-4 h-4"></i>
+          <span>图层</span>
+        </button>
+      </nav>
+
+      <!-- Active Tab Panel Content -->
+      <div class="flex-1 p-3.5 overflow-y-auto slim-scroll max-h-[360px] lg:max-h-none">
+
+        <!-- Tab: Templates -->
+        <section id="panel-templates" class="tab-panel space-y-3">
+          <div class="flex items-center justify-between">
+            <h2 class="text-xs font-semibold text-gray-800 uppercase tracking-wide">精选预设模板</h2>
+            <span class="text-[11px] text-gray-400">点击即套用</span>
+          </div>
+          <div id="templateGrid" class="grid grid-cols-3 lg:grid-cols-2 gap-2.5"></div>
+        </section>
+
+        <!-- Tab: Upload -->
+        <section id="panel-upload" class="tab-panel hidden space-y-3.5">
+          <h2 class="text-xs font-semibold text-gray-800 uppercase tracking-wide">上传本地图片</h2>
+          <div id="dropZone" class="border-2 border-dashed border-gray-300 hover:border-red-400 rounded-xl p-5 text-center bg-gray-50 hover:bg-red-50/40 transition cursor-pointer">
+            <input id="fileInput" type="file" accept="image/png,image/jpeg,image/webp" class="hidden" />
+            <div class="w-10 h-10 rounded-full bg-red-100 text-red-600 flex items-center justify-center mx-auto mb-2">
+              <i data-lucide="upload-cloud" class="w-5 h-5"></i>
+            </div>
+            <p class="text-xs font-medium text-gray-800">点击选择或拖拽图片至此</p>
+            <p class="text-[11px] text-gray-400 mt-1">支持 PNG / JPG / WebP，建议 957×1278</p>
+          </div>
+          <div class="grid grid-cols-2 gap-2">
+            <button id="btnUploadOverlay" type="button" class="px-2.5 py-2 rounded-lg text-xs font-medium bg-red-600 text-white hover:bg-red-700 transition flex items-center justify-center gap-1.5">
+              <i data-lucide="layers" class="w-3.5 h-3.5"></i>
+              <span>作为装饰图层</span>
+            </button>
+            <button id="btnUploadBg" type="button" class="px-2.5 py-2 rounded-lg text-xs font-medium bg-white border border-gray-300 text-gray-700 hover:bg-gray-50 transition flex items-center justify-center gap-1.5">
+              <i data-lucide="wallpaper" class="w-3.5 h-3.5"></i>
+              <span>铺满作为背景</span>
+            </button>
+          </div>
+          <div id="uploadedListWrap" class="hidden space-y-2 pt-1">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-medium text-gray-600">已上传素材</span>
+              <button id="btnClearBgImage" type="button" class="text-[11px] text-red-600 hover:underline hidden">移除背景图</button>
+            </div>
+            <div id="uploadedList" class="grid grid-cols-3 gap-2"></div>
+          </div>
+          <div class="bg-amber-50 border border-amber-100 rounded-lg p-2.5 text-[11px] text-amber-800 leading-relaxed">
+            所有图片仅在浏览器本地处理与导出，不会上传至任何服务器，保护素材隐私。
+          </div>
+        </section>
+
+        <!-- Tab: Text -->
+        <section id="panel-text" class="tab-panel hidden space-y-3.5">
+          <h2 class="text-xs font-semibold text-gray-800 uppercase tracking-wide">文字工具</h2>
+          <div class="grid grid-cols-1 gap-2">
+            <button id="btnAddTitle" type="button" class="w-full px-3 py-2.5 rounded-lg border border-gray-200 hover:border-red-300 hover:bg-red-50/50 text-left transition flex items-center justify-between">
+              <span class="text-base font-bold text-gray-900">添加主标题</span>
+              <span class="text-[11px] text-red-600">+ 添至画布</span>
+            </button>
+            <button id="btnAddSubtitle" type="button" class="w-full px-3 py-2 rounded-lg border border-gray-200 hover:border-red-300 hover:bg-red-50/50 text-left transition flex items-center justify-between">
+              <span class="text-sm font-semibold text-gray-700">添加副标题</span>
+              <span class="text-[11px] text-red-600">+ 添至画布</span>
+            </button>
+            <button id="btnAddGreeting" type="button" class="w-full px-3 py-2 rounded-lg border border-gray-200 hover:border-red-300 hover:bg-red-50/50 text-left transition flex items-center justify-between">
+              <span class="text-xs text-gray-600">添加祝福短句</span>
+              <span class="text-[11px] text-red-600">+ 添至画布</span>
+            </button>
+          </div>
+
+          <div id="textEditorBox" class="hidden border-t border-gray-200 pt-3 space-y-3">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-semibold text-gray-800">编辑当前文字</span>
+              <button id="btnDeleteTextLayer" type="button" class="text-[11px] text-red-600 hover:underline flex items-center gap-0.5">
+                <i data-lucide="trash-2" class="w-3 h-3"></i> 删除
+              </button>
+            </div>
+            <div>
+              <label class="block text-[11px] text-gray-500 mb-1" for="textContentInput">文字内容</label>
+              <textarea id="textContentInput" rows="2" class="w-full px-2.5 py-1.5 text-sm border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-red-200 focus:border-red-500"></textarea>
+            </div>
+            <div>
+              <label class="block text-[11px] text-gray-500 mb-1" for="textFontSelect">字体风格</label>
+              <select id="textFontSelect" class="w-full px-2.5 py-1.5 text-xs border border-gray-300 rounded-lg bg-white focus:outline-none focus:ring-2 focus:ring-red-200">
+                <option value='"STKaiti", "Kaiti SC", "KaiTi", "Songti SC", serif'>雅致楷体 / 传统衬线</option>
+                <option value='"Songti SC", "STSong", "SimSun", Georgia, serif'>典雅宋体 / 国潮 serif</option>
+                <option value='"PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif'>现代黑体 / 简约 sans</option>
+                <option value='"Yuanti SC", "Hiragino Maru Gothic ProN", "YouYuan", sans-serif'>喜庆圆体 / 活泼圆润</option>
+              </select>
+            </div>
+            <div>
+              <div class="flex justify-between text-[11px] text-gray-500 mb-1">
+                <span>字号大小</span>
+                <span id="textSizeLabel" class="font-medium text-gray-800">72 px</span>
+              </div>
+              <input id="textSizeRange" type="range" min="24" max="180" value="72" class="w-full" />
+            </div>
+            <div>
+              <div class="flex justify-between text-[11px] text-gray-500 mb-1">
+                <span>字间距</span>
+                <span id="textSpacingLabel" class="font-medium text-gray-800">4 px</span>
+              </div>
+              <input id="textSpacingRange" type="range" min="-2" max="36" value="4" class="w-full" />
+            </div>
+            <div>
+              <span class="block text-[11px] text-gray-500 mb-1.5">文字颜色</span>
+              <div class="flex items-center gap-2 flex-wrap">
+                <input id="textColorInput" type="color" value="#FDE68A" class="w-7 h-7 rounded border border-gray-300 cursor-pointer p-0 bg-transparent" />
+                <div id="textColorSwatches" class="flex items-center gap-1.5"></div>
+              </div>
+            </div>
+            <div class="flex items-center gap-2 pt-0.5">
+              <button id="btnTextBold" type="button" class="px-2.5 py-1.5 rounded-lg border border-gray-300 text-xs font-bold text-gray-700 hover:bg-gray-50 transition">B 粗体</button>
+              <div class="flex items-center bg-gray-100 rounded-lg p-0.5 border border-gray-200 ml-auto">
+                <button type="button" data-align="left" class="align-btn p-1.5 rounded-md text-gray-600 hover:bg-white transition" title="左对齐"><i data-lucide="align-left" class="w-3.5 h-3.5"></i></button>
+                <button type="button" data-align="center" class="align-btn p-1.5 rounded-md text-gray-600 hover:bg-white transition" title="居中对齐"><i data-lucide="align-center" class="w-3.5 h-3.5"></i></button>
+                <button type="button" data-align="right" class="align-btn p-1.5 rounded-md text-gray-600 hover:bg-white transition" title="右对齐"><i data-lucide="align-right" class="w-3.5 h-3.5"></i></button>
+              </div>
+            </div>
+          </div>
+          <p id="textEmptyHint" class="text-[11px] text-gray-400 pt-1">提示：点击画布上已有的文字图层即可展开编辑面板。</p>
+        </section>
+
+        <!-- Tab: Stickers -->
+        <section id="panel-stickers" class="tab-panel hidden space-y-3">
+          <div class="flex items-center justify-between">
+            <h2 class="text-xs font-semibold text-gray-800 uppercase tracking-wide">国风矢量贴纸</h2>
+            <span class="text-[11px] text-gray-400">清晰不失真</span>
+          </div>
+          <div id="stickerGrid" class="grid grid-cols-3 gap-2"></div>
+        </section>
+
+        <!-- Tab: Background -->
+        <section id="panel-background" class="tab-panel hidden space-y-4">
+          <h2 class="text-xs font-semibold text-gray-800 uppercase tracking-wide">背景设置</h2>
+
+          <div>
+            <span class="block text-[11px] font-medium text-gray-600 mb-2">双色渐变预设</span>
+            <div id="gradientPresets" class="grid grid-cols-4 gap-2"></div>
+          </div>
+
+          <div class="space-y-2">
+            <span class="block text-[11px] font-medium text-gray-600">自定义渐变配色</span>
+            <div class="flex items-center gap-2">
+              <div class="flex-1 flex items-center gap-1.5 border border-gray-200 rounded-lg px-2 py-1">
+                <input id="bgStartColor" type="color" value="#C81E1E" class="w-6 h-6 rounded border-0 cursor-pointer p-0 bg-transparent" />
+                <span class="text-[11px] text-gray-600">起色</span>
+              </div>
+              <div class="flex-1 flex items-center gap-1.5 border border-gray-200 rounded-lg px-2 py-1">
+                <input id="bgEndColor" type="color" value="#7F1D1D" class="w-6 h-6 rounded border-0 cursor-pointer p-0 bg-transparent" />
+                <span class="text-[11px] text-gray-600">止色</span>
+              </div>
+            </div>
+            <div class="grid grid-cols-3 gap-1.5">
+              <button type="button" data-bg-mode="vertical" class="bg-mode-btn px-2 py-1.5 rounded-lg text-[11px] border border-gray-200 bg-white text-gray-700 hover:bg-gray-50 transition">垂直渐变</button>
+              <button type="button" data-bg-mode="radial" class="bg-mode-btn px-2 py-1.5 rounded-lg text-[11px] border border-gray-200 bg-white text-gray-700 hover:bg-gray-50 transition">中心光晕</button>
+              <button type="button" data-bg-mode="diagonal" class="bg-mode-btn px-2 py-1.5 rounded-lg text-[11px] border border-gray-200 bg-white text-gray-700 hover:bg-gray-50 transition">斜向对角</button>
+            </div>
+          </div>
+
+          <div>
+            <span class="block text-[11px] font-medium text-gray-600 mb-2">纯色背景预设</span>
+            <div id="solidPresets" class="grid grid-cols-4 gap-2"></div>
+          </div>
+
+          <div>
+            <span class="block text-[11px] font-medium text-gray-600 mb-2">暗纹肌理叠加</span>
+            <div id="patternPresets" class="grid grid-cols-2 gap-1.5">
+              <button type="button" data-pattern="none" class="pattern-btn px-2.5 py-1.5 rounded-lg text-[11px] border border-gray-200 text-gray-700 hover:bg-gray-50 transition">无暗纹</button>
+              <button type="button" data-pattern="burst" class="pattern-btn px-2.5 py-1.5 rounded-lg text-[11px] border border-gray-200 text-gray-700 hover:bg-gray-50 transition">放射金光</button>
+              <button type="button" data-pattern="lattice" class="pattern-btn px-2.5 py-1.5 rounded-lg text-[11px] border border-gray-200 text-gray-700 hover:bg-gray-50 transition">国风菱格</button>
+              <button type="button" data-pattern="border" class="pattern-btn px-2.5 py-1.5 rounded-lg text-[11px] border border-gray-200 text-gray-700 hover:bg-gray-50 transition">金线双框</button>
+              <button type="button" data-pattern="silk" class="pattern-btn px-2.5 py-1.5 rounded-lg text-[11px] border border-gray-200 text-gray-700 hover:bg-gray-50 transition">斜向丝绸</button>
+              <button type="button" data-pattern="waves" class="pattern-btn px-2.5 py-1.5 rounded-lg text-[11px] border border-gray-200 text-gray-700 hover:bg-gray-50 transition">祥瑞海浪</button>
+            </div>
+          </div>
+        </section>
+
+        <!-- Tab: Layers -->
+        <section id="panel-layers" class="tab-panel hidden space-y-3">
+          <div class="flex items-center justify-between">
+            <h2 class="text-xs font-semibold text-gray-800 uppercase tracking-wide">图层管理</h2>
+            <button id="btnClearLayers" type="button" class="text-[11px] text-red-600 hover:underline">清空装饰</button>
+          </div>
+          <div id="layerList" class="space-y-1.5"></div>
+        </section>
+
+      </div>
+    </aside>
+
+    <!-- Center Canvas Viewport -->
+    <main id="canvasViewport" class="flex-1 canvas-stage-bg relative flex flex-col items-center justify-center p-4 sm:p-6 overflow-auto min-h-[520px] lg:min-h-0">
+      <div class="relative flex flex-col items-center gap-2">
+        <!-- Main Canvas Frame -->
+        <div id="canvasShell" class="relative shadow-2xl rounded-xl overflow-hidden bg-white ring-1 ring-black/10 select-none" style="line-height: 0;">
+          <canvas id="editorCanvas" width="957" height="1278" class="block touch-none cursor-default"></canvas>
+        </div>
+
+        <!-- Subtle floating hint below canvas -->
+        <div class="flex flex-wrap items-center justify-center gap-x-3 gap-y-1 text-[11px] text-gray-500 bg-white/80 backdrop-blur px-3 py-1 rounded-full border border-gray-200/80 shadow-sm">
+          <span>拖拽移动</span>
+          <span>·</span>
+          <span>四角缩放</span>
+          <span>·</span>
+          <span>顶部手柄旋转</span>
+          <span>·</span>
+          <span class="text-red-600 font-medium">导出不含参考线</span>
+        </div>
+      </div>
+
+      <!-- Toast Notification -->
+      <div id="toast" class="pointer-events-none fixed bottom-5 left-1/2 -translate-x-1/2 z-50 opacity-0 translate-y-2 transition-all duration-200">
+        <div id="toastInner" class="px-4 py-2 rounded-full bg-gray-900/90 text-white text-xs font-medium shadow-lg backdrop-blur flex items-center gap-2"></div>
+      </div>
+    </main>
+
+    <!-- Right Sidebar: Live Previews & Export -->
+    <aside class="w-full lg:w-[310px] bg-white border-t lg:border-t-0 lg:border-l border-gray-200 p-4 flex flex-col gap-4 shrink-0 overflow-y-auto slim-scroll">
+
+      <!-- Live Previews -->
+      <div class="space-y-3">
+        <div class="flex items-center justify-between">
+          <h2 class="text-xs font-semibold text-gray-800 uppercase tracking-wide">实时场景预览</h2>
+          <span class="inline-flex items-center gap-1 text-[11px] text-emerald-600 font-medium">
+            <span class="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse"></span>
+            实时联动
+          </span>
+        </div>
+
+        <!-- 1. Chat Bubble Preview -->
+        <div class="rounded-xl bg-[#EDEDED] border border-gray-200 p-3 space-y-1.5">
+          <div class="flex items-center justify-between text-[10px] text-gray-500">
+            <span>聊天会话气泡预览</span>
+            <span>微信消息</span>
+          </div>
+          <div class="flex items-start gap-2">
+            <div class="w-7 h-7 rounded-md bg-gradient-to-br from-emerald-500 to-teal-600 flex items-center justify-center text-white text-[11px] font-bold shrink-0">我</div>
+            <div class="w-[196px] rounded-lg overflow-hidden shadow-sm bg-white border border-black/5">
+              <div class="relative h-[68px] overflow-hidden bg-red-700">
+                <canvas id="bubblePreviewCanvas" width="392" height="136" class="w-full h-full object-cover block"></canvas>
+                <div class="absolute inset-0 bg-gradient-to-r from-black/60 via-black/35 to-black/10 flex items-center px-2.5 gap-2">
+                  <div class="w-7 h-9 rounded-sm bg-gradient-to-b from-amber-300 to-amber-500 border border-amber-200/80 flex items-center justify-center shadow shrink-0">
+                    <span class="text-[11px] font-bold text-red-700">福</span>
+                  </div>
+                  <div class="min-w-0">
+                    <p id="bubbleTitle" class="text-[11px] font-semibold text-white truncate drop-shadow">恭喜发财，大吉大利</p>
+                    <p class="text-[9px] text-white/85 truncate drop-shadow">领取红包</p>
+                  </div>
+                </div>
+              </div>
+              <div class="bg-white px-2.5 py-1 flex items-center justify-between">
+                <span class="text-[9px] text-gray-400">微信红包</span>
+                <span class="text-[9px] text-amber-600 font-medium">封面定制</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 2. Open Red Packet Popup Preview -->
+        <div class="rounded-xl bg-gray-900/90 p-3 space-y-1.5">
+          <div class="flex items-center justify-between text-[10px] text-gray-300">
+            <span>开红包弹窗预览</span>
+            <span>拆开页</span>
+          </div>
+          <div class="relative mx-auto w-[168px] aspect-[957/1278] rounded-xl overflow-hidden shadow-xl ring-1 ring-white/15 bg-red-800">
+            <canvas id="popupPreviewCanvas" width="336" height="449" class="w-full h-full block"></canvas>
+            <!-- Top avatar + sender -->
+            <div class="absolute top-[11%] inset-x-0 flex flex-col items-center pointer-events-none px-2">
+              <div class="flex items-center gap-1 bg-black/20 backdrop-blur-[2px] px-2 py-0.5 rounded-full">
+                <div class="w-3.5 h-3.5 rounded-sm bg-amber-300 text-red-800 text-[8px] font-bold flex items-center justify-center">福</div>
+                <span class="text-[9px] text-amber-100 font-medium">微信好友的红包</span>
+              </div>
+              <p class="mt-1 text-[10px] font-semibold text-amber-200 drop-shadow text-center leading-tight">恭喜发财，万事如意</p>
+            </div>
+            <!-- Curved lower flap overlay -->
+            <svg viewBox="0 0 168 90" class="absolute bottom-0 inset-x-0 w-full pointer-events-none" aria-hidden="true">
+              <path d="M0,18 Q84,54 168,18 L168,90 L0,90 Z" fill="rgba(185,28,28,0.88)" />
+              <path d="M0,18 Q84,54 168,18" fill="none" stroke="rgba(253,230,138,0.55)" stroke-width="1.2" />
+            </svg>
+            <!-- Golden 開 button -->
+            <div class="absolute left-1/2 -translate-x-1/2 bottom-[20%] w-11 h-11 rounded-full bg-gradient-to-b from-amber-200 via-amber-400 to-amber-500 border-2 border-amber-100 shadow-lg flex items-center justify-center pointer-events-none">
+              <span class="text-lg font-serif font-bold text-red-800 leading-none">開</span>
+            </div>
+            <!-- Bottom hint -->
+            <p class="absolute bottom-2 inset-x-0 text-center text-[8px] text-amber-100/75 pointer-events-none">查看大家的手气 &gt;</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Export Panel -->
+      <div class="border-t border-gray-200 pt-3.5 space-y-3 mt-auto">
+        <h2 class="text-xs font-semibold text-gray-800 uppercase tracking-wide">导出微信规范封面</h2>
+
+        <div>
+          <label class="block text-[11px] text-gray-500 mb-1" for="coverNameInput">封面名称</label>
+          <input id="coverNameInput" type="text" value="2027羊年新春红包封面" maxlength="40" class="w-full px-2.5 py-1.5 text-xs border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-red-200 focus:border-red-500" />
+        </div>
+
+        <div>
+          <span class="block text-[11px] text-gray-500 mb-1">导出格式</span>
+          <div class="grid grid-cols-2 gap-1.5">
+            <button type="button" data-format="image/png" class="format-btn px-2.5 py-1.5 rounded-lg text-xs font-medium border transition bg-red-50 text-red-700 border-red-300">PNG (清晰)</button>
+            <button type="button" data-format="image/jpeg" class="format-btn px-2.5 py-1.5 rounded-lg text-xs font-medium border transition bg-white text-gray-700 border-gray-200 hover:bg-gray-50">JPG (体积小)</button>
+          </div>
+        </div>
+
+        <button id="btnExport" type="button" class="w-full py-2.5 px-4 rounded-xl bg-gradient-to-r from-red-600 to-red-700 hover:from-red-700 hover:to-red-800 text-white text-sm font-semibold shadow-md hover:shadow-lg transition flex items-center justify-center gap-2">
+          <i data-lucide="download" class="w-4 h-4"></i>
+          <span>导出规范封面 (≤500KB)</span>
+        </button>
+
+        <!-- Export result feedback -->
+        <div id="exportResult" class="hidden rounded-lg bg-emerald-50 border border-emerald-200 p-2.5 text-[11px] space-y-1">
+          <div class="flex items-center justify-between font-semibold text-emerald-800">
+            <span>导出成功</span>
+            <span id="exportBadge" class="px-1.5 py-0.5 rounded bg-emerald-100 text-emerald-700 text-[10px]">符合 ≤500KB</span>
+          </div>
+          <div class="text-emerald-700 flex justify-between">
+            <span id="exportSpec">957×1278 px · JPG</span>
+            <span id="exportSize" class="font-semibold">0 KB</span>
+          </div>
+          <p id="exportNote" class="text-[10px] text-emerald-600 hidden"></p>
+        </div>
+
+        <p class="text-[10px] text-gray-400 leading-relaxed pt-1 border-t border-gray-100">
+          导出素材供上传微信红包封面开放平台（<span class="font-medium text-gray-500">cover.weixin.qq.com</span>）自行提审使用。
+        </p>
+      </div>
+    </aside>
+
   </div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      // Constants: Official WeChat Static Red Packet Cover dimensions
+      const CANVAS_W = 957;
+      const CANVAS_H = 1278;
+      const MAX_BYTES = 500 * 1024; // 500 KB
+
+      // Color Palettes
+      const TEXT_SWATCHES = ['#FDE68A', '#FFFFFF', '#F59E0B', '#DC2626', '#7F1D1D', '#1F2937'];
+      const SOLID_PRESETS = [
+        { name: '中国红', color: '#C81E1E' },
+        { name: '故宫红', color: '#9B1C1C' },
+        { name: '绛紫红', color: '#6D1433' },
+        { name: '朱砂橘', color: '#D9481E' },
+        { name: '墨玉绿', color: '#0F4C3A' },
+        { name: '玄青蓝', color: '#172554' },
+        { name: '曜石黑', color: '#18181B' },
+        { name: '琥珀金', color: '#B45309' },
+      ];
+      const GRADIENT_PRESETS = [
+        { name: '新春绯红', start: '#D92626', end: '#7A0D0D', mode: 'vertical' },
+        { name: '朱光溢彩', start: '#E13426', end: '#8B1018', mode: 'radial' },
+        { name: '紫气东来', start: '#8E1B3A', end: '#3B0A1F', mode: 'diagonal' },
+        { name: '曜金商务', start: '#27272A', end: '#09090B', mode: 'radial' },
+        { name: '翠竹墨绿', start: '#166534', end: '#052E16', mode: 'vertical' },
+        { name: '藏蓝尊享', start: '#1E3A8A', end: '#0F172A', mode: 'diagonal' },
+        { name: '暖橙贺岁', start: '#EA580C', end: '#991B1B', mode: 'vertical' },
+        { name: '赤金殿堂', start: '#B91C1C', end: '#450A0A', mode: 'radial' },
+      ];
+
+      // Sticker definitions (procedural vector renderers on Canvas)
+      const STICKERS = [
+        { id: 'sheep-auspicious', name: '国风祥羊' },
+        { id: 'sheep-cute', name: '软萌小白羊' },
+        { id: 'sheep-papercut', name: '金羊剪纸' },
+        { id: 'sheep-horn-cloud', name: '羊角祥云纹' },
+        { id: 'badge-sanyang', name: '三羊开泰' },
+        { id: 'badge-yangnian', name: '羊年大吉' },
+        { id: 'cloud', name: '祥云' },
+        { id: 'lantern', name: '灯笼' },
+        { id: 'ingot', name: '金元宝' },
+        { id: 'coin', name: '金币' },
+        { id: 'fu', name: '福字菱牌' },
+        { id: 'firework', name: '烟花' },
+        { id: 'knot', name: '中国结' },
+        { id: 'fan', name: '折扇' },
+        { id: 'blossom', name: '梅花' },
+        { id: 'seal', name: '朱文印章' },
+        { id: 'sparkle', name: '金星闪烁' },
+        { id: 'corner', name: '金线角纹' },
+      ];
+
+      // Preset Templates
+      const TEMPLATES = [
+        {
+          id: 'sheep-golden-2027',
+          name: '祥瑞金羊·2027',
+          isNew: true,
+          bg: { type: 'gradient', start: '#D62828', end: '#720909', mode: 'radial', pattern: 'burst' },
+          layers: [
+            { type: 'sticker', stickerId: 'lantern', name: '左侧灯笼', x: 145, y: 175, size: 175, rotation: -6, visible: true },
+            { type: 'sticker', stickerId: 'lantern', name: '右侧灯笼', x: 812, y: 175, size: 175, rotation: 6, visible: true },
+            { type: 'sticker', stickerId: 'cloud', name: '左上祥云', x: 205, y: 390, size: 200, rotation: 0, visible: true },
+            { type: 'sticker', stickerId: 'cloud', name: '右下祥云', x: 765, y: 815, size: 195, rotation: 0, visible: true },
+            { type: 'sticker', stickerId: 'sheep-auspicious', name: '国风祥羊', x: 478, y: 450, size: 320, rotation: 0, visible: true },
+            { type: 'sticker', stickerId: 'badge-sanyang', name: '三羊开泰徽章', x: 478, y: 270, size: 195, rotation: 0, visible: true },
+            { type: 'text', name: '主标题', text: '羊年大吉', x: 478, y: 690, fontSize: 108, color: '#FDE68A', fontFamily: '"STKaiti", "Kaiti SC", "KaiTi", "Songti SC", serif', bold: true, align: 'center', letterSpacing: 16, rotation: 0, visible: true },
+            { type: 'text', name: '副标题', text: '2027 丁未年 · 三羊开泰', x: 478, y: 782, fontSize: 38, color: '#FEF3C7', fontFamily: '"Songti SC", "STSong", "SimSun", Georgia, serif', bold: false, align: 'center', letterSpacing: 6, rotation: 0, visible: true },
+            { type: 'sticker', stickerId: 'sparkle', name: '金光', x: 235, y: 545, size: 78, rotation: 15, visible: true },
+            { type: 'sticker', stickerId: 'sparkle', name: '金光', x: 725, y: 405, size: 76, rotation: -12, visible: true },
+          ],
+        },
+        {
+          id: 'sheep-papercut-spring',
+          name: '三羊开泰·剪纸',
+          isNew: true,
+          bg: { type: 'gradient', start: '#C81E1E', end: '#680B14', mode: 'vertical', pattern: 'lattice' },
+          layers: [
+            { type: 'sticker', stickerId: 'corner', name: '左上角纹', x: 112, y: 112, size: 135, rotation: 0, visible: true },
+            { type: 'sticker', stickerId: 'corner', name: '右上角纹', x: 845, y: 112, size: 135, rotation: 90, visible: true },
+            { type: 'sticker', stickerId: 'sheep-horn-cloud', name: '左羊角纹', x: 200, y: 465, size: 165, rotation: -12, visible: true },
+            { type: 'sticker', stickerId: 'sheep-horn-cloud', name: '右羊角纹', x: 757, y: 465, size: 165, rotation: 12, visible: true },
+            { type: 'sticker', stickerId: 'sheep-papercut', name: '金羊剪纸', x: 478, y: 455, size: 340, rotation: 0, visible: true },
+            { type: 'sticker', stickerId: 'ingot', name: '左元宝', x: 235, y: 805, size: 118, rotation: -10, visible: true },
+            { type: 'sticker', stickerId: 'ingot', name: '右元宝', x: 722, y: 805, size: 118, rotation: 10, visible: true },
+            { type: 'text', name: '主标题', text: '三羊开泰', x: 478, y: 695, fontSize: 102, color: '#FEF08A', fontFamily: '"Songti SC", "STSong", "SimSun", Georgia, serif', bold: true, align: 'center', letterSpacing: 16, rotation: 0, visible: true },
+            { type: 'text', name: '副标题', text: '丁未呈祥 · 财源广进', x: 478, y: 785, fontSize: 36, color: '#FDE68A', fontFamily: '"PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif', bold: false, align: 'center', letterSpacing: 8, rotation: 0, visible: true },
+            { type: 'sticker', stickerId: 'badge-yangnian', name: '羊年大吉印章', x: 785, y: 660, size: 96, rotation: -6, visible: true },
+          ],
+        },
+        {
+          id: 'sheep-cute-guochao',
+          name: '萌羊贺岁·清新',
+          isNew: true,
+          bg: { type: 'gradient', start: '#E85D5A', end: '#A61B29', mode: 'vertical', pattern: 'silk' },
+          layers: [
+            { type: 'sticker', stickerId: 'firework', name: '左烟花', x: 185, y: 275, size: 175, rotation: 0, visible: true },
+            { type: 'sticker', stickerId: 'firework', name: '右烟花', x: 775, y: 260, size: 160, rotation: 18, visible: true },
+            { type: 'sticker', stickerId: 'blossom', name: '左上桃花', x: 195, y: 470, size: 145, rotation: -12, visible: true },
+            { type: 'sticker', stickerId: 'blossom', name: '右上桃花', x: 765, y: 430, size: 130, rotation: 22, visible: true },
+            { type: 'sticker', stickerId: 'sheep-cute', name: '软萌小白羊', x: 478, y: 465, size: 330, rotation: 0, visible: true },
+            { type: 'sticker', stickerId: 'blossom', name: '左下桃花', x: 205, y: 790, size: 120, rotation: 35, visible: true },
+            { type: 'text', name: '主标题', text: '萌羊贺岁', x: 478, y: 695, fontSize: 100, color: '#FEF9C3', fontFamily: '"Yuanti SC", "Hiragino Maru Gothic ProN", "YouYuan", sans-serif', bold: true, align: 'center', letterSpacing: 14, rotation: 0, visible: true },
+            { type: 'text', name: '副标题', text: '喜气洋洋 · 好运连连', x: 478, y: 785, fontSize: 36, color: '#FFE4E6', fontFamily: '"PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif', bold: false, align: 'center', letterSpacing: 8, rotation: 0, visible: true },
+            { type: 'sticker', stickerId: 'badge-yangnian', name: '羊年徽章', x: 478, y: 245, size: 96, rotation: 0, visible: true },
+          ],
+        },
+        {
+          id: 'golden-spring',
+          name: '金马迎春',
+          bg: { type: 'gradient', start: '#D62828', end: '#7B0C0C', mode: 'radial', pattern: 'burst' },
+          layers: [
+            { type: 'sticker', stickerId: 'lantern', name: '左侧灯笼', x: 155, y: 180, size: 190, rotation: -6, visible: true },
+            { type: 'sticker', stickerId: 'lantern', name: '右侧灯笼', x: 802, y: 180, size: 190, rotation: 6, visible: true },
+            { type: 'sticker', stickerId: 'cloud', name: '左上祥云', x: 210, y: 375, size: 220, rotation: 0, visible: true },
+            { type: 'sticker', stickerId: 'cloud', name: '右下祥云', x: 780, y: 825, size: 195, rotation: 0, visible: true },
+            { type: 'sticker', stickerId: 'fu', name: '吉祥福牌', x: 478, y: 445, size: 280, rotation: 0, visible: true },
+            { type: 'text', name: '主标题', text: '新春快乐', x: 478, y: 690, fontSize: 108, color: '#FDE68A', fontFamily: '"STKaiti", "Kaiti SC", "KaiTi", "Songti SC", serif', bold: true, align: 'center', letterSpacing: 16, rotation: 0, visible: true },
+            { type: 'text', name: '副标题', text: '丙午吉年 · 万事顺遂', x: 478, y: 780, fontSize: 40, color: '#FEF3C7', fontFamily: '"Songti SC", "STSong", "SimSun", Georgia, serif', bold: false, align: 'center', letterSpacing: 8, rotation: 0, visible: true },
+            { type: 'sticker', stickerId: 'sparkle', name: '星光点缀', x: 260, y: 540, size: 95, rotation: 15, visible: true },
+            { type: 'sticker', stickerId: 'sparkle', name: '星光点缀', x: 700, y: 360, size: 80, rotation: -12, visible: true },
+          ],
+        },
+        {
+          id: 'guochao-wave',
+          name: '国潮锦鲤',
+          bg: { type: 'gradient', start: '#C81E1E', end: '#5A0B1C', mode: 'vertical', pattern: 'waves' },
+          layers: [
+            { type: 'sticker', stickerId: 'corner', name: '左上角纹', x: 118, y: 118, size: 150, rotation: 0, visible: true },
+            { type: 'sticker', stickerId: 'corner', name: '右上角纹', x: 839, y: 118, size: 150, rotation: 90, visible: true },
+            { type: 'sticker', stickerId: 'fan', name: '金色折扇', x: 478, y: 510, size: 380, rotation: 0, visible: true },
+            { type: 'sticker', stickerId: 'firework', name: '左烟花', x: 195, y: 310, size: 190, rotation: 0, visible: true },
+            { type: 'sticker', stickerId: 'firework', name: '右烟花', x: 760, y: 290, size: 165, rotation: 20, visible: true },
+            { type: 'text', name: '主标题', text: '锦运常伴', x: 478, y: 690, fontSize: 102, color: '#FEF08A', fontFamily: '"Songti SC", "STSong", "SimSun", Georgia, serif', bold: true, align: 'center', letterSpacing: 14, rotation: 0, visible: true },
+            { type: 'text', name: '副标题', text: '所求皆如愿 · 所行皆坦途', x: 478, y: 780, fontSize: 36, color: '#FDE68A', fontFamily: '"PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif', bold: false, align: 'center', letterSpacing: 4, rotation: 0, visible: true },
+            { type: 'sticker', stickerId: 'seal', name: '朱印', x: 780, y: 675, size: 84, rotation: -6, visible: true },
+          ],
+        },
+        {
+          id: 'minimal-luxury',
+          name: '简约轻奢',
+          bg: { type: 'gradient', start: '#8E1B2B', end: '#4A0B18', mode: 'diagonal', pattern: 'border' },
+          layers: [
+            { type: 'sticker', stickerId: 'blossom', name: '左上梅枝', x: 190, y: 250, size: 185, rotation: -15, visible: true },
+            { type: 'sticker', stickerId: 'blossom', name: '右下梅枝', x: 785, y: 805, size: 160, rotation: 165, visible: true },
+            { type: 'sticker', stickerId: 'coin', name: '中心金印', x: 478, y: 425, size: 170, rotation: 0, visible: true },
+            { type: 'text', name: '主标题', text: '恭贺新禧', x: 478, y: 605, fontSize: 96, color: '#FDE68A', fontFamily: '"Songti SC", "STSong", "SimSun", Georgia, serif', bold: true, align: 'center', letterSpacing: 22, rotation: 0, visible: true },
+            { type: 'text', name: '英文副标', text: 'HAPPY NEW YEAR', x: 478, y: 688, fontSize: 32, color: '#F5D08A', fontFamily: '"PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif', bold: false, align: 'center', letterSpacing: 10, rotation: 0, visible: true },
+            { type: 'text', name: '祝福语', text: '岁岁平安 · 喜乐常在', x: 478, y: 760, fontSize: 34, color: '#FEF3C7', fontFamily: '"STKaiti", "Kaiti SC", "KaiTi", "Songti SC", serif', bold: false, align: 'center', letterSpacing: 6, rotation: 0, visible: true },
+          ],
+        },
+        {
+          id: 'business-gold',
+          name: '商务尊享',
+          bg: { type: 'gradient', start: '#23272F', end: '#0D0F14', mode: 'radial', pattern: 'silk' },
+          layers: [
+            { type: 'sticker', stickerId: 'corner', name: '左上金角', x: 112, y: 112, size: 135, rotation: 0, visible: true },
+            { type: 'sticker', stickerId: 'corner', name: '右上金角', x: 845, y: 112, size: 135, rotation: 90, visible: true },
+            { type: 'sticker', stickerId: 'ingot', name: '元宝徽章', x: 478, y: 430, size: 190, rotation: 0, visible: true },
+            { type: 'text', name: '主标题', text: '财源广进', x: 478, y: 615, fontSize: 102, color: '#F5C451', fontFamily: '"Songti SC", "STSong", "SimSun", Georgia, serif', bold: true, align: 'center', letterSpacing: 20, rotation: 0, visible: true },
+            { type: 'text', name: '副标题', text: '携手共赢 · 蒸蒸日上', x: 478, y: 705, fontSize: 38, color: '#E5E7EB', fontFamily: '"PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif', bold: false, align: 'center', letterSpacing: 10, rotation: 0, visible: true },
+            { type: 'sticker', stickerId: 'sparkle', name: '金光', x: 250, y: 440, size: 76, rotation: 0, visible: true },
+            { type: 'sticker', stickerId: 'sparkle', name: '金光', x: 705, y: 440, size: 76, rotation: 15, visible: true },
+          ],
+        },
+        {
+          id: 'lattice-fu',
+          name: '祥云瑞福',
+          bg: { type: 'gradient', start: '#DC2626', end: '#991B1B', mode: 'vertical', pattern: 'lattice' },
+          layers: [
+            { type: 'sticker', stickerId: 'knot', name: '中国结', x: 478, y: 210, size: 185, rotation: 0, visible: true },
+            { type: 'sticker', stickerId: 'fu', name: '大福牌', x: 478, y: 505, size: 325, rotation: 0, visible: true },
+            { type: 'sticker', stickerId: 'cloud', name: '左云', x: 170, y: 580, size: 195, rotation: 0, visible: true },
+            { type: 'sticker', stickerId: 'cloud', name: '右云', x: 790, y: 440, size: 180, rotation: 0, visible: true },
+            { type: 'text', name: '祝福标题', text: '福气满满', x: 478, y: 775, fontSize: 88, color: '#FEF08A', fontFamily: '"Yuanti SC", "Hiragino Maru Gothic ProN", "YouYuan", sans-serif', bold: true, align: 'center', letterSpacing: 14, rotation: 0, visible: true },
+          ],
+        },
+        {
+          id: 'jade-elegance',
+          name: '翠竹雅韵',
+          bg: { type: 'gradient', start: '#166534', end: '#06331A', mode: 'vertical', pattern: 'border' },
+          layers: [
+            { type: 'sticker', stickerId: 'blossom', name: '右上方点缀', x: 755, y: 245, size: 190, rotation: 25, visible: true },
+            { type: 'sticker', stickerId: 'cloud', name: '左下祥云', x: 215, y: 745, size: 215, rotation: 0, visible: true },
+            { type: 'sticker', stickerId: 'fan', name: '折扇背景', x: 478, y: 455, size: 310, rotation: 0, visible: true },
+            { type: 'text', name: '主标题', text: '平安喜乐', x: 478, y: 690, fontSize: 98, color: '#FDE68A', fontFamily: '"STKaiti", "Kaiti SC", "KaiTi", "Songti SC", serif', bold: true, align: 'center', letterSpacing: 16, rotation: 0, visible: true },
+            { type: 'text', name: '副标题', text: '四时吉庆 · 吉祥安康', x: 478, y: 778, fontSize: 38, color: '#D1FAE5', fontFamily: '"Songti SC", "STSong", "SimSun", Georgia, serif', bold: false, align: 'center', letterSpacing: 8, rotation: 0, visible: true },
+            { type: 'sticker', stickerId: 'seal', name: '红印', x: 205, y: 685, size: 80, rotation: -8, visible: true },
+          ],
+        },
+      ];
+
+      // App State
+      const state = {
+        bg: { type: 'gradient', start: '#D62828', end: '#7B0C0C', mode: 'radial', pattern: 'burst', imageId: null },
+        layers: [],
+        selectedId: null,
+        showSafeZone: true,
+        zoom: 0.42,
+        exportFormat: 'image/png',
+        activeTemplateId: 'sheep-golden-2027',
+        uploadedImages: [], // { id, name, dataUrl, img }
+        history: [],
+        historyIndex: -1,
+      };
+
+      const imageCache = new Map();
+      let uidCounter = 1;
+      function genId(prefix) { return `${prefix}_${uidCounter++}_${Date.now().toString(36)}`; }
+
+      // DOM References
+      const editorCanvas = document.getElementById('editorCanvas');
+      const ctx = editorCanvas.getContext('2d');
+      const bubbleCanvas = document.getElementById('bubblePreviewCanvas');
+      const bubbleCtx = bubbleCanvas.getContext('2d');
+      const popupCanvas = document.getElementById('popupPreviewCanvas');
+      const popupCtx = popupCanvas.getContext('2d');
+      const canvasViewport = document.getElementById('canvasViewport');
+      const btnUndo = document.getElementById('btnUndo');
+      const btnRedo = document.getElementById('btnRedo');
+      const btnSafeZone = document.getElementById('btnSafeZone');
+      const btnZoomReset = document.getElementById('btnZoomReset');
+
+      // Utility: Deep clone serializable state for history
+      function serializeSnapshot() {
+        return JSON.stringify({
+          bg: state.bg,
+          layers: state.layers,
+          activeTemplateId: state.activeTemplateId,
+        });
+      }
+
+      function pushHistory() {
+        const snap = serializeSnapshot();
+        if (state.historyIndex >= 0 && state.history[state.historyIndex] === snap) return;
+        state.history = state.history.slice(0, state.historyIndex + 1);
+        state.history.push(snap);
+        if (state.history.length > 40) state.history.shift();
+        state.historyIndex = state.history.length - 1;
+        updateHistoryButtons();
+      }
+
+      function restoreSnapshot(snapStr) {
+        const data = JSON.parse(snapStr);
+        state.bg = data.bg;
+        state.layers = data.layers;
+        state.activeTemplateId = data.activeTemplateId || null;
+        if (!state.layers.some(l => l.id === state.selectedId)) {
+          state.selectedId = null;
+        }
+        syncAllUI();
+        renderAll();
+      }
+
+      function updateHistoryButtons() {
+        btnUndo.disabled = state.historyIndex <= 0;
+        btnRedo.disabled = state.historyIndex >= state.history.length - 1;
+      }
+
+      function showToast(msg, icon = 'check-circle-2') {
+        const toast = document.getElementById('toast');
+        const inner = document.getElementById('toastInner');
+        inner.innerHTML = `<i data-lucide="${icon}" class="w-3.5 h-3.5 text-amber-300"></i><span>${escapeHtml(msg)}</span>`;
+        if (window.lucide) lucide.createIcons({ nodes: [inner] });
+        toast.classList.remove('opacity-0', 'translate-y-2');
+        toast.classList.add('opacity-100', 'translate-y-0');
+        clearTimeout(showToast._t);
+        showToast._t = setTimeout(() => {
+          toast.classList.add('opacity-0', 'translate-y-2');
+          toast.classList.remove('opacity-100', 'translate-y-0');
+        }, 2400);
+      }
+
+      function escapeHtml(str) {
+        return String(str).replace(/[&<>"']/g, s => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[s]));
+      }
+
+      // Draw Background & Patterns
+      function drawBackground(c, w, h, bg) {
+        c.save();
+        if (bg.type === 'solid') {
+          c.fillStyle = bg.start;
+          c.fillRect(0, 0, w, h);
+        } else {
+          let grad;
+          if (bg.mode === 'radial') {
+            grad = c.createRadialGradient(w * 0.5, h * 0.36, w * 0.05, w * 0.5, h * 0.45, Math.max(w, h) * 0.78);
+          } else if (bg.mode === 'diagonal') {
+            grad = c.createLinearGradient(0, 0, w, h);
+          } else {
+            grad = c.createLinearGradient(0, 0, 0, h);
+          }
+          grad.addColorStop(0, bg.start);
+          grad.addColorStop(1, bg.end);
+          c.fillStyle = grad;
+          c.fillRect(0, 0, w, h);
+        }
+
+        // Uploaded background image (cover fit)
+        if (bg.imageId && imageCache.has(bg.imageId)) {
+          const img = imageCache.get(bg.imageId);
+          const scale = Math.max(w / img.width, h / img.height);
+          const dw = img.width * scale;
+          const dh = img.height * scale;
+          c.drawImage(img, (w - dw) / 2, (h - dh) / 2, dw, dh);
+        }
+
+        // Subtle procedural pattern overlay
+        if (bg.pattern && bg.pattern !== 'none') {
+          drawPattern(c, w, h, bg.pattern);
+        }
+        c.restore();
+      }
+
+      function drawPattern(c, w, h, pattern) {
+        c.save();
+        if (pattern === 'burst') {
+          const cx = w * 0.5, cy = h * 0.42;
+          c.translate(cx, cy);
+          c.fillStyle = 'rgba(253, 230, 138, 0.055)';
+          const rays = 24;
+          const radius = Math.max(w, h);
+          for (let i = 0; i < rays; i++) {
+            c.beginPath();
+            c.moveTo(0, 0);
+            const a1 = (i / rays) * Math.PI * 2;
+            const a2 = ((i + 0.45) / rays) * Math.PI * 2;
+            c.arc(0, 0, radius, a1, a2);
+            c.closePath();
+            c.fill();
+          }
+          // Subtle inner halo ring
+          c.strokeStyle = 'rgba(253, 230, 138, 0.14)';
+          c.lineWidth = 3;
+          c.beginPath();
+          c.arc(0, 0, 290, 0, Math.PI * 2);
+          c.stroke();
+        } else if (pattern === 'lattice') {
+          c.strokeStyle = 'rgba(253, 230, 138, 0.11)';
+          c.lineWidth = 2;
+          const step = 96;
+          for (let y = -step; y < h + step; y += step) {
+            for (let x = -step; x < w + step; x += step) {
+              c.beginPath();
+              c.moveTo(x, y - step / 2);
+              c.lineTo(x + step / 2, y);
+              c.lineTo(x, y + step / 2);
+              c.lineTo(x - step / 2, y);
+              c.closePath();
+              c.stroke();
+            }
+          }
+        } else if (pattern === 'border') {
+          c.strokeStyle = 'rgba(253, 230, 138, 0.45)';
+          c.lineWidth = 4;
+          c.strokeRect(42, 42, w - 84, h - 84);
+          c.strokeStyle = 'rgba(253, 230, 138, 0.25)';
+          c.lineWidth = 2;
+          c.strokeRect(58, 58, w - 116, h - 116);
+        } else if (pattern === 'silk') {
+          c.strokeStyle = 'rgba(245, 196, 81, 0.08)';
+          c.lineWidth = 2;
+          for (let i = -h; i < w + h; i += 44) {
+            c.beginPath();
+            c.moveTo(i, 0);
+            c.lineTo(i - h * 0.6, h);
+            c.stroke();
+          }
+          c.strokeStyle = 'rgba(245, 196, 81, 0.35)';
+          c.lineWidth = 3;
+          c.strokeRect(40, 40, w - 80, h - 80);
+        } else if (pattern === 'waves') {
+          c.strokeStyle = 'rgba(253, 230, 138, 0.14)';
+          c.lineWidth = 3;
+          const rows = 5;
+          for (let r = 0; r < rows; r++) {
+            const baseY = h - 60 - r * 58;
+            for (let x = -40; x < w + 120; x += 120) {
+              const offset = (r % 2) * 60;
+              c.beginPath();
+              c.arc(x + offset, baseY, 64, Math.PI * 1.1, Math.PI * 1.9);
+              c.stroke();
+              c.beginPath();
+              c.arc(x + offset, baseY, 44, Math.PI * 1.1, Math.PI * 1.9);
+              c.stroke();
+            }
+          }
+        }
+        c.restore();
+      }
+
+      // Vector Sticker Renderers (centered at 0,0, base radius ~50 so `size` maps to pixel span)
+      function drawStickerVector(c, stickerId, size) {
+        c.save();
+        const s = size / 100;
+        c.scale(s, s);
+
+        if (stickerId === 'cloud') {
+          const g = c.createLinearGradient(-50, -20, 50, 20);
+          g.addColorStop(0, '#FEF08A');
+          g.addColorStop(0.5, '#F59E0B');
+          g.addColorStop(1, '#FDE68A');
+          c.fillStyle = g;
+          c.beginPath();
+          c.moveTo(-42, 16);
+          c.bezierCurveTo(-50, 16, -50, -2, -32, -2);
+          c.bezierCurveTo(-28, -22, -4, -24, 4, -8);
+          c.bezierCurveTo(18, -26, 42, -16, 40, 2);
+          c.bezierCurveTo(52, 2, 52, 16, 38, 16);
+          c.closePath();
+          c.fill();
+          c.strokeStyle = 'rgba(180,83,9,0.55)';
+          c.lineWidth = 2;
+          c.stroke();
+          // swirl lines
+          c.beginPath();
+          c.arc(-18, 4, 8, Math.PI * 0.2, Math.PI * 1.6);
+          c.stroke();
+          c.beginPath();
+          c.arc(16, 4, 9, -Math.PI * 0.6, Math.PI * 0.8);
+          c.stroke();
+        } else if (stickerId === 'lantern') {
+          // hanging string
+          c.strokeStyle = '#FDE68A';
+          c.lineWidth = 3;
+          c.beginPath();
+          c.moveTo(0, -52);
+          c.lineTo(0, -34);
+          c.stroke();
+          // lantern body
+          const lg = c.createRadialGradient(-8, -8, 4, 0, 0, 38);
+          lg.addColorStop(0, '#FF6B6B');
+          lg.addColorStop(0.65, '#DC2626');
+          lg.addColorStop(1, '#991B1B');
+          c.fillStyle = lg;
+          c.beginPath();
+          c.ellipse(0, -2, 34, 28, 0, 0, Math.PI * 2);
+          c.fill();
+          c.strokeStyle = '#FDE68A';
+          c.lineWidth = 2;
+          c.stroke();
+          // vertical gold ribs
+          c.strokeStyle = 'rgba(253,230,138,0.65)';
+          c.lineWidth = 1.6;
+          c.beginPath(); c.ellipse(0, -2, 18, 28, 0, 0, Math.PI * 2); c.stroke();
+          // caps
+          c.fillStyle = '#F59E0B';
+          c.fillRect(-16, -34, 32, 7);
+          c.fillRect(-16, 23, 32, 7);
+          // tassel
+          c.strokeStyle = '#FDE68A';
+          c.lineWidth = 3;
+          c.beginPath();
+          c.moveTo(0, 30); c.lineTo(0, 50);
+          c.moveTo(-6, 32); c.lineTo(-9, 46);
+          c.moveTo(6, 32); c.lineTo(9, 46);
+          c.stroke();
+          // small Fu text
+          c.fillStyle = '#FEF08A';
+          c.font = 'bold 20px "STKaiti", serif';
+          c.textAlign = 'center';
+          c.textBaseline = 'middle';
+          c.fillText('福', 0, -1);
+        } else if (stickerId === 'ingot') {
+          const ig = c.createLinearGradient(0, -30, 0, 30);
+          ig.addColorStop(0, '#FEF08A');
+          ig.addColorStop(0.5, '#F59E0B');
+          ig.addColorStop(1, '#B45309');
+          // top dome
+          c.fillStyle = '#FDE68A';
+          c.beginPath();
+          c.ellipse(0, -6, 24, 18, 0, Math.PI, Math.PI * 2);
+          c.fill();
+          c.strokeStyle = '#B45309';
+          c.lineWidth = 2;
+          c.stroke();
+          // boat base
+          c.fillStyle = ig;
+          c.beginPath();
+          c.moveTo(-48, -10);
+          c.quadraticCurveTo(0, 12, 48, -10);
+          c.quadraticCurveTo(42, 28, 0, 30);
+          c.quadraticCurveTo(-42, 28, -48, -10);
+          c.closePath();
+          c.fill();
+          c.stroke();
+          // highlight
+          c.strokeStyle = 'rgba(255,255,255,0.65)';
+          c.lineWidth = 2.5;
+          c.beginPath();
+          c.moveTo(-28, 8);
+          c.quadraticCurveTo(0, 18, 28, 8);
+          c.stroke();
+        } else if (stickerId === 'coin') {
+          const cg = c.createRadialGradient(-10, -10, 4, 0, 0, 44);
+          cg.addColorStop(0, '#FEF9C3');
+          cg.addColorStop(0.55, '#F59E0B');
+          cg.addColorStop(1, '#B45309');
+          c.fillStyle = cg;
+          c.beginPath();
+          c.arc(0, 0, 42, 0, Math.PI * 2);
+          c.fill();
+          c.strokeStyle = '#FEF08A';
+          c.lineWidth = 3;
+          c.stroke();
+          c.strokeStyle = 'rgba(120,53,15,0.55)';
+          c.lineWidth = 2;
+          c.beginPath();
+          c.arc(0, 0, 33, 0, Math.PI * 2);
+          c.stroke();
+          // square hole
+          c.fillStyle = '#991B1B';
+          c.fillRect(-11, -11, 22, 22);
+          c.strokeStyle = '#FEF08A';
+          c.lineWidth = 2.5;
+          c.strokeRect(-11, -11, 22, 22);
+        } else if (stickerId === 'fu') {
+          // Diamond red plaque with gold double frame
+          c.rotate(Math.PI / 4);
+          const fg = c.createLinearGradient(-34, -34, 34, 34);
+          fg.addColorStop(0, '#DC2626');
+          fg.addColorStop(1, '#7F1D1D');
+          c.fillStyle = fg;
+          c.fillRect(-34, -34, 68, 68);
+          c.strokeStyle = '#FDE68A';
+          c.lineWidth = 4;
+          c.strokeRect(-34, -34, 68, 68);
+          c.strokeStyle = 'rgba(253,230,138,0.65)';
+          c.lineWidth = 1.5;
+          c.strokeRect(-27, -27, 54, 54);
+          c.rotate(-Math.PI / 4);
+          c.fillStyle = '#FEF08A';
+          c.font = 'bold 46px "STKaiti", "Kaiti SC", "KaiTi", serif';
+          c.textAlign = 'center';
+          c.textBaseline = 'middle';
+          c.fillText('福', 0, 2);
+        } else if (stickerId === 'firework') {
+          const colors = ['#FEF08A', '#F59E0B', '#FDE68A', '#FCA5A5'];
+          for (let i = 0; i < 16; i++) {
+            const ang = (i / 16) * Math.PI * 2;
+            const len = i % 2 === 0 ? 44 : 28;
+            c.strokeStyle = colors[i % colors.length];
+            c.lineWidth = i % 2 === 0 ? 3 : 2;
+            c.lineCap = 'round';
+            c.beginPath();
+            c.moveTo(Math.cos(ang) * 10, Math.sin(ang) * 10);
+            c.lineTo(Math.cos(ang) * len, Math.sin(ang) * len);
+            c.stroke();
+            if (i % 2 === 0) {
+              c.fillStyle = '#FEF9C3';
+              c.beginPath();
+              c.arc(Math.cos(ang) * (len + 4), Math.sin(ang) * (len + 4), 2.8, 0, Math.PI * 2);
+              c.fill();
+            }
+          }
+          c.fillStyle = '#FEF08A';
+          c.beginPath();
+          c.arc(0, 0, 5, 0, Math.PI * 2);
+          c.fill();
+        } else if (stickerId === 'knot') {
+          c.strokeStyle = '#FDE68A';
+          c.lineWidth = 4;
+          // hanging loop
+          c.beginPath(); c.moveTo(0, -48); c.lineTo(0, -28); c.stroke();
+          // knot diamond
+          c.fillStyle = '#DC2626';
+          c.strokeStyle = '#FDE68A';
+          c.lineWidth = 3;
+          c.beginPath();
+          c.moveTo(0, -28);
+          c.lineTo(28, 0);
+          c.lineTo(0, 28);
+          c.lineTo(-28, 0);
+          c.closePath();
+          c.fill();
+          c.stroke();
+          // side loops
+          [[-32, -8], [32, -8], [-32, 8], [32, 8]].forEach(([x, y]) => {
+            c.beginPath();
+            c.arc(x, y, 7, 0, Math.PI * 2);
+            c.strokeStyle = '#FDE68A';
+            c.lineWidth = 2.5;
+            c.stroke();
+          });
+          // inner lattice
+          c.strokeStyle = '#FEF08A';
+          c.lineWidth = 2;
+          c.beginPath();
+          c.moveTo(-14, -14); c.lineTo(14, 14);
+          c.moveTo(14, -14); c.lineTo(-14, 14);
+          c.stroke();
+          // tassel
+          c.strokeStyle = '#FDE68A';
+          c.lineWidth = 3;
+          c.beginPath();
+          c.moveTo(0, 28); c.lineTo(0, 50);
+          c.moveTo(-6, 34); c.lineTo(-9, 48);
+          c.moveTo(6, 34); c.lineTo(9, 48);
+          c.stroke();
+        } else if (stickerId === 'fan') {
+          const fanGrad = c.createRadialGradient(0, 24, 6, 0, 24, 58);
+          fanGrad.addColorStop(0, '#FEF3C7');
+          fanGrad.addColorStop(0.55, '#F59E0B');
+          fanGrad.addColorStop(1, '#B45309');
+          c.fillStyle = fanGrad;
+          c.beginPath();
+          c.moveTo(0, 28);
+          c.arc(0, 28, 56, Math.PI * 1.12, Math.PI * 1.88);
+          c.closePath();
+          c.fill();
+          c.strokeStyle = '#FEF9C3';
+          c.lineWidth = 2.5;
+          c.stroke();
+          // ribs
+          c.strokeStyle = 'rgba(120,53,15,0.45)';
+          c.lineWidth = 1.4;
+          for (let i = 0; i <= 8; i++) {
+            const ang = Math.PI * (1.12 + (0.76 * i) / 8);
+            c.beginPath();
+            c.moveTo(0, 28);
+            c.lineTo(Math.cos(ang) * 56, 28 + Math.sin(ang) * 56);
+            c.stroke();
+          }
+          // inner gold arc
+          c.strokeStyle = 'rgba(255,255,255,0.6)';
+          c.lineWidth = 2;
+          c.beginPath();
+          c.arc(0, 28, 34, Math.PI * 1.14, Math.PI * 1.86);
+          c.stroke();
+        } else if (stickerId === 'blossom') {
+          for (let i = 0; i < 5; i++) {
+            c.save();
+            c.rotate((i * Math.PI * 2) / 5);
+            c.fillStyle = '#FECDD3';
+            c.beginPath();
+            c.ellipse(0, -22, 14, 18, 0, 0, Math.PI * 2);
+            c.fill();
+            c.strokeStyle = '#F43F5E';
+            c.lineWidth = 1.5;
+            c.stroke();
+            c.restore();
+          }
+          c.fillStyle = '#F59E0B';
+          c.beginPath();
+          c.arc(0, 0, 9, 0, Math.PI * 2);
+          c.fill();
+          c.fillStyle = '#FEF08A';
+          for (let i = 0; i < 6; i++) {
+            const a = (i * Math.PI * 2) / 6;
+            c.beginPath();
+            c.arc(Math.cos(a) * 14, Math.sin(a) * 14, 2.2, 0, Math.PI * 2);
+            c.fill();
+          }
+        } else if (stickerId === 'seal') {
+          c.fillStyle = '#B91C1C';
+          c.strokeStyle = '#FEF08A';
+          c.lineWidth = 3;
+          c.fillRect(-30, -30, 60, 60);
+          c.strokeRect(-30, -30, 60, 60);
+          c.fillStyle = '#FEF08A';
+          c.font = 'bold 24px "Songti SC", serif';
+          c.textAlign = 'center';
+          c.textBaseline = 'middle';
+          c.fillText('吉', -13, -12);
+          c.fillText('祥', 13, -12);
+          c.fillText('如', -13, 14);
+          c.fillText('意', 13, 14);
+        } else if (stickerId === 'sparkle') {
+          c.fillStyle = '#FEF08A';
+          c.beginPath();
+          for (let i = 0; i < 8; i++) {
+            const ang = (i * Math.PI) / 4;
+            const r = i % 2 === 0 ? 44 : 11;
+            const x = Math.cos(ang) * r;
+            const y = Math.sin(ang) * r;
+            if (i === 0) c.moveTo(x, y); else c.lineTo(x, y);
+          }
+          c.closePath();
+          c.fill();
+          c.fillStyle = '#FFFFFF';
+          c.beginPath();
+          c.arc(0, 0, 7, 0, Math.PI * 2);
+          c.fill();
+        } else if (stickerId === 'sheep-auspicious') {
+          // Festive golden-outlined lucky sheep (国风祥羊)
+          // Halo backing ring
+          const hg = c.createRadialGradient(0, 0, 12, 0, 0, 48);
+          hg.addColorStop(0, 'rgba(254, 240, 138, 0.32)');
+          hg.addColorStop(1, 'rgba(254, 240, 138, 0)');
+          c.fillStyle = hg;
+          c.beginPath();
+          c.arc(0, 2, 46, 0, Math.PI * 2);
+          c.fill();
+
+          // Fluffy wool cloud body
+          const wg = c.createLinearGradient(0, -32, 0, 34);
+          wg.addColorStop(0, '#FFFBEB');
+          wg.addColorStop(1, '#FDE68A');
+          c.fillStyle = wg;
+          c.strokeStyle = '#D97706';
+          c.lineWidth = 2.4;
+          const puffs = [
+            [0, -14, 20], [-20, -10, 16], [20, -10, 16],
+            [-28, 6, 15], [28, 6, 15], [-18, 20, 15], [18, 20, 15], [0, 22, 16]
+          ];
+          c.beginPath();
+          puffs.forEach(([px, py, pr]) => {
+            c.moveTo(px + pr, py);
+            c.arc(px, py, pr, 0, Math.PI * 2);
+          });
+          c.fill();
+          puffs.forEach(([px, py, pr]) => {
+            c.beginPath();
+            c.arc(px, py, pr, 0, Math.PI * 2);
+            c.stroke();
+          });
+          // Smooth interior fill so seams disappear
+          c.fillStyle = wg;
+          c.beginPath();
+          c.ellipse(0, 4, 30, 24, 0, 0, Math.PI * 2);
+          c.fill();
+
+          // Curled golden ram horns
+          c.strokeStyle = '#B45309';
+          c.lineWidth = 7;
+          c.lineCap = 'round';
+          c.beginPath();
+          c.arc(-20, -24, 12, Math.PI * 0.65, Math.PI * 2.1);
+          c.stroke();
+          c.beginPath();
+          c.arc(20, -24, 12, -Math.PI * 1.1, Math.PI * 0.35);
+          c.stroke();
+          c.strokeStyle = '#FCD34D';
+          c.lineWidth = 4;
+          c.beginPath();
+          c.arc(-20, -24, 12, Math.PI * 0.65, Math.PI * 2.1);
+          c.stroke();
+          c.beginPath();
+          c.arc(20, -24, 12, -Math.PI * 1.1, Math.PI * 0.35);
+          c.stroke();
+
+          // Cute ears
+          c.fillStyle = '#FED7AA';
+          c.strokeStyle = '#B45309';
+          c.lineWidth = 1.6;
+          c.beginPath(); c.ellipse(-25, -4, 9, 5, -0.45, 0, Math.PI * 2); c.fill(); c.stroke();
+          c.beginPath(); c.ellipse(25, -4, 9, 5, 0.45, 0, Math.PI * 2); c.fill(); c.stroke();
+
+          // Face
+          const fg = c.createRadialGradient(-4, -4, 2, 0, 0, 22);
+          fg.addColorStop(0, '#FFF7ED');
+          fg.addColorStop(1, '#FDBA74');
+          c.fillStyle = fg;
+          c.strokeStyle = '#B45309';
+          c.lineWidth = 1.8;
+          c.beginPath();
+          c.ellipse(0, 1, 18, 16, 0, 0, Math.PI * 2);
+          c.fill();
+          c.stroke();
+
+          // Top wool tuft
+          c.fillStyle = '#FFFBEB';
+          c.beginPath();
+          c.arc(-6, -14, 7, 0, Math.PI * 2);
+          c.arc(0, -16, 8, 0, Math.PI * 2);
+          c.arc(6, -14, 7, 0, Math.PI * 2);
+          c.fill();
+
+          // Smiling eyes & rosy cheeks
+          c.strokeStyle = '#78350F';
+          c.lineWidth = 2.2;
+          c.lineCap = 'round';
+          c.beginPath(); c.arc(-7, -1, 3.2, Math.PI * 1.1, Math.PI * 1.9); c.stroke();
+          c.beginPath(); c.arc(7, -1, 3.2, Math.PI * 1.1, Math.PI * 1.9); c.stroke();
+          c.fillStyle = 'rgba(244, 63, 94, 0.45)';
+          c.beginPath(); c.ellipse(-11, 5, 4, 2.5, 0, 0, Math.PI * 2); c.fill();
+          c.beginPath(); c.ellipse(11, 5, 4, 2.5, 0, 0, Math.PI * 2); c.fill();
+          // Tiny smile
+          c.strokeStyle = '#9A3412';
+          c.lineWidth = 1.6;
+          c.beginPath(); c.moveTo(0, 4); c.lineTo(0, 7); c.stroke();
+          c.beginPath(); c.arc(-2.5, 7, 2.5, 0, Math.PI); c.stroke();
+          c.beginPath(); c.arc(2.5, 7, 2.5, 0, Math.PI); c.stroke();
+
+          // Festive red scarf & golden bell
+          c.fillStyle = '#DC2626';
+          c.strokeStyle = '#FEF08A';
+          c.lineWidth = 1.8;
+          c.beginPath();
+          c.roundRect(-22, 16, 44, 11, 5);
+          c.fill();
+          c.stroke();
+          c.fillStyle = '#FDE047';
+          c.strokeStyle = '#B45309';
+          c.lineWidth = 1.5;
+          c.beginPath();
+          c.arc(0, 27, 7, 0, Math.PI * 2);
+          c.fill();
+          c.stroke();
+          c.fillStyle = '#92400E';
+          c.beginPath(); c.arc(0, 28, 1.8, 0, Math.PI * 2); c.fill();
+
+        } else if (stickerId === 'sheep-cute') {
+          // Cute fluffy white sheep (软萌小白羊)
+          // Soft shadow oval
+          c.fillStyle = 'rgba(120, 20, 20, 0.18)';
+          c.beginPath(); c.ellipse(0, 36, 26, 7, 0, 0, Math.PI * 2); c.fill();
+
+          // Little hooves
+          c.fillStyle = '#92400E';
+          c.beginPath(); c.roundRect(-14, 24, 9, 13, 4); c.fill();
+          c.beginPath(); c.roundRect(5, 24, 9, 13, 4); c.fill();
+
+          // Fluffy white cloud body
+          c.fillStyle = '#FFFFFF';
+          c.strokeStyle = '#FDE68A';
+          c.lineWidth = 2.2;
+          const bodyPuffs = [
+            [0, 6, 24], [-22, 4, 14], [22, 4, 14],
+            [-16, 18, 14], [16, 18, 14], [0, 20, 15],
+            [-14, -8, 14], [14, -8, 14], [0, -14, 15]
+          ];
+          bodyPuffs.forEach(([px, py, pr]) => {
+            c.beginPath(); c.arc(px, py, pr, 0, Math.PI * 2); c.fill(); c.stroke();
+          });
+          c.fillStyle = '#FFFFFF';
+          c.beginPath(); c.ellipse(0, 6, 26, 20, 0, 0, Math.PI * 2); c.fill();
+
+          // Tiny golden horns
+          c.strokeStyle = '#F59E0B';
+          c.lineWidth = 5;
+          c.lineCap = 'round';
+          c.beginPath(); c.arc(-15, -24, 7, Math.PI * 0.7, Math.PI * 2.0); c.stroke();
+          c.beginPath(); c.arc(15, -24, 7, -Math.PI * 1.0, Math.PI * 0.3); c.stroke();
+
+          // Droopy soft ears
+          c.fillStyle = '#FECDD3';
+          c.beginPath(); c.ellipse(-22, -6, 8, 4.5, -0.5, 0, Math.PI * 2); c.fill();
+          c.beginPath(); c.ellipse(22, -6, 8, 4.5, 0.5, 0, Math.PI * 2); c.fill();
+
+          // Soft cream face
+          c.fillStyle = '#FFE4D6';
+          c.beginPath(); c.ellipse(0, -4, 16, 14, 0, 0, Math.PI * 2); c.fill();
+
+          // Fluffy bangs
+          c.fillStyle = '#FFFFFF';
+          c.beginPath();
+          c.arc(-7, -16, 7, 0, Math.PI * 2);
+          c.arc(0, -18, 8, 0, Math.PI * 2);
+          c.arc(7, -16, 7, 0, Math.PI * 2);
+          c.fill();
+
+          // Sparkling dark round eyes
+          c.fillStyle = '#3B1E10';
+          c.beginPath(); c.arc(-6, -5, 3.2, 0, Math.PI * 2); c.fill();
+          c.beginPath(); c.arc(6, -5, 3.2, 0, Math.PI * 2); c.fill();
+          c.fillStyle = '#FFFFFF';
+          c.beginPath(); c.arc(-7, -6.2, 1.2, 0, Math.PI * 2); c.fill();
+          c.beginPath(); c.arc(5, -6.2, 1.2, 0, Math.PI * 2); c.fill();
+
+          // Rosy cheeks & sweet smile
+          c.fillStyle = 'rgba(251, 113, 133, 0.55)';
+          c.beginPath(); c.ellipse(-10.5, 0, 3.8, 2.2, 0, 0, Math.PI * 2); c.fill();
+          c.beginPath(); c.ellipse(10.5, 0, 3.8, 2.2, 0, 0, Math.PI * 2); c.fill();
+          c.strokeStyle = '#9F1239';
+          c.lineWidth = 1.6;
+          c.beginPath(); c.arc(-2.2, 1, 2.2, 0.1, Math.PI - 0.1); c.stroke();
+          c.beginPath(); c.arc(2.2, 1, 2.2, 0.1, Math.PI - 0.1); c.stroke();
+
+          // Festive red bow tie
+          c.fillStyle = '#DC2626';
+          c.beginPath();
+          c.moveTo(0, 12); c.lineTo(-10, 7); c.lineTo(-10, 17); c.closePath();
+          c.moveTo(0, 12); c.lineTo(10, 7); c.lineTo(10, 17); c.closePath();
+          c.fill();
+          c.fillStyle = '#FEF08A';
+          c.beginPath(); c.arc(0, 12, 3.2, 0, Math.PI * 2); c.fill();
+
+        } else if (stickerId === 'sheep-papercut') {
+          // Traditional gold papercut sheep medallion (金羊剪纸)
+          // Scalloped outer ring
+          c.fillStyle = '#991B1B';
+          c.beginPath(); c.arc(0, 0, 44, 0, Math.PI * 2); c.fill();
+          c.strokeStyle = '#FDE68A';
+          c.lineWidth = 3.2;
+          c.beginPath(); c.arc(0, 0, 43, 0, Math.PI * 2); c.stroke();
+          c.lineWidth = 1.4;
+          c.setLineDash([4, 3]);
+          c.beginPath(); c.arc(0, 0, 37, 0, Math.PI * 2); c.stroke();
+          c.setLineDash([]);
+
+          // Stylized golden papercut standing ram silhouette
+          const pg = c.createLinearGradient(-30, -28, 30, 28);
+          pg.addColorStop(0, '#FEF9C3');
+          pg.addColorStop(0.5, '#F59E0B');
+          pg.addColorStop(1, '#FDE68A');
+          c.fillStyle = pg;
+          // Body
+          c.beginPath();
+          c.ellipse(2, 6, 22, 15, 0, 0, Math.PI * 2);
+          c.fill();
+          // Legs
+          c.fillRect(-13, 14, 5, 14);
+          c.fillRect(-5, 15, 4.5, 13);
+          c.fillRect(8, 15, 4.5, 13);
+          c.fillRect(15, 14, 5, 14);
+          // Tail
+          c.beginPath(); c.arc(24, 2, 5, 0, Math.PI * 2); c.fill();
+          // Neck & head
+          c.beginPath(); c.ellipse(-18, -8, 11, 8, -0.35, 0, Math.PI * 2); c.fill();
+          // Large curled golden horn
+          c.strokeStyle = '#FEF08A';
+          c.lineWidth = 4.2;
+          c.lineCap = 'round';
+          c.beginPath();
+          c.arc(-10, -17, 9, Math.PI * 0.9, Math.PI * 2.35);
+          c.stroke();
+
+          // Hollow papercut swirl cutouts inside body
+          c.strokeStyle = '#991B1B';
+          c.lineWidth = 2.2;
+          c.beginPath(); c.arc(-2, 6, 6, Math.PI * 0.2, Math.PI * 1.7); c.stroke();
+          c.beginPath(); c.arc(10, 6, 5, -Math.PI * 0.6, Math.PI * 0.9); c.stroke();
+          // Eye cutout
+          c.fillStyle = '#991B1B';
+          c.beginPath(); c.arc(-21, -9, 1.8, 0, Math.PI * 2); c.fill();
+          // Tiny auspicious dot accents along rim
+          c.fillStyle = '#FEF08A';
+          for (let i = 0; i < 8; i++) {
+            const ang = (i * Math.PI) / 4;
+            c.beginPath();
+            c.arc(Math.cos(ang) * 40, Math.sin(ang) * 40, 1.8, 0, Math.PI * 2);
+            c.fill();
+          }
+
+        } else if (stickerId === 'sheep-horn-cloud') {
+          // Symmetrical ram-horn auspicious cloud ornament (羊角祥云纹)
+          const hg = c.createLinearGradient(-46, -18, 46, 18);
+          hg.addColorStop(0, '#FEF08A');
+          hg.addColorStop(0.5, '#F59E0B');
+          hg.addColorStop(1, '#FEF08A');
+          c.strokeStyle = hg;
+          c.lineCap = 'round';
+          c.lineWidth = 6.5;
+          // Left curled horn swirl
+          c.beginPath();
+          c.moveTo(0, 12);
+          c.bezierCurveTo(-18, 12, -32, 6, -34, -10);
+          c.bezierCurveTo(-36, -24, -18, -28, -14, -14);
+          c.bezierCurveTo(-12, -6, -20, -4, -22, -10);
+          c.stroke();
+          // Right curled horn swirl
+          c.beginPath();
+          c.moveTo(0, 12);
+          c.bezierCurveTo(18, 12, 32, 6, 34, -10);
+          c.bezierCurveTo(36, -24, 18, -28, 14, -14);
+          c.bezierCurveTo(12, -6, 20, -4, 22, -10);
+          c.stroke();
+          // Center diamond jewel
+          c.fillStyle = '#FEF9C3';
+          c.strokeStyle = '#B45309';
+          c.lineWidth = 1.6;
+          c.beginPath();
+          c.moveTo(0, 2); c.lineTo(8, 12); c.lineTo(0, 22); c.lineTo(-8, 12);
+          c.closePath();
+          c.fill();
+          c.stroke();
+
+        } else if (stickerId === 'badge-sanyang') {
+          // Ornate pill badge: 三羊开泰
+          c.fillStyle = '#991B1B';
+          c.strokeStyle = '#FDE68A';
+          c.lineWidth = 3;
+          c.beginPath();
+          c.roundRect(-45, -18, 90, 36, 18);
+          c.fill();
+          c.stroke();
+          c.strokeStyle = 'rgba(253,230,138,0.55)';
+          c.lineWidth = 1.4;
+          c.beginPath();
+          c.roundRect(-40, -13, 80, 26, 13);
+          c.stroke();
+          // Small gold dots on sides
+          c.fillStyle = '#FEF08A';
+          c.beginPath(); c.arc(-34, 0, 2.4, 0, Math.PI * 2); c.fill();
+          c.beginPath(); c.arc(34, 0, 2.4, 0, Math.PI * 2); c.fill();
+          c.font = 'bold 14.5px "Songti SC", "STKaiti", serif';
+          c.textAlign = 'center';
+          c.textBaseline = 'middle';
+          c.fillText('三羊开泰', 0, 1);
+
+        } else if (stickerId === 'badge-yangnian') {
+          // Festive square seal badge: 羊年大吉
+          c.fillStyle = '#B91C1C';
+          c.strokeStyle = '#FEF08A';
+          c.lineWidth = 3.2;
+          c.beginPath();
+          c.roundRect(-32, -32, 64, 64, 8);
+          c.fill();
+          c.stroke();
+          c.strokeStyle = 'rgba(254,240,138,0.55)';
+          c.lineWidth = 1.4;
+          c.beginPath();
+          c.roundRect(-27, -27, 54, 54, 5);
+          c.stroke();
+          c.fillStyle = '#FEF08A';
+          c.font = 'bold 23px "Songti SC", "STKaiti", serif';
+          c.textAlign = 'center';
+          c.textBaseline = 'middle';
+          c.fillText('羊', -13, -12);
+          c.fillText('年', 13, -12);
+          c.fillText('大', -13, 14);
+          c.fillText('吉', 13, 14);
+
+        } else if (stickerId === 'corner') {
+          c.strokeStyle = '#FDE68A';
+          c.lineWidth = 5;
+          c.beginPath();
+          c.moveTo(-42, 42);
+          c.lineTo(-42, -42);
+          c.lineTo(42, -42);
+          c.stroke();
+          c.lineWidth = 2.5;
+          c.strokeRect(-42, -42, 22, 22);
+          c.beginPath();
+          c.moveTo(-26, 20);
+          c.lineTo(-26, -26);
+          c.lineTo(20, -26);
+          c.stroke();
+        }
+        c.restore();
+      }
+
+      // Compute approximate unrotated bounding box for any layer
+      function getLayerBox(layer, targetCtx = ctx) {
+        if (layer.type === 'sticker') {
+          return { w: layer.size, h: layer.size };
+        }
+        if (layer.type === 'image') {
+          return { w: layer.width, h: layer.height };
+        }
+        if (layer.type === 'text') {
+          targetCtx.save();
+          const fontStr = `${layer.bold ? 'bold ' : ''}${layer.fontSize}px ${layer.fontFamily}`;
+          targetCtx.font = fontStr;
+          const lines = String(layer.text || '').split('\n');
+          const spacing = layer.letterSpacing || 0;
+          let maxW = 60;
+          for (const line of lines) {
+            const w = targetCtx.measureText(line).width + Math.max(0, line.length - 1) * spacing;
+            if (w > maxW) maxW = w;
+          }
+          targetCtx.restore();
+          const lineH = layer.fontSize * 1.28;
+          return { w: maxW + 24, h: lines.length * lineH + 16 };
+        }
+        return { w: 100, h: 100 };
+      }
+
+      function drawTextWithSpacing(c, text, x, y, spacing, align) {
+        const chars = Array.from(text);
+        if (!spacing) {
+          c.textAlign = align;
+          c.fillText(text, x, y);
+          return;
+        }
+        const widths = chars.map(ch => c.measureText(ch).width);
+        const total = widths.reduce((a, b) => a + b, 0) + spacing * Math.max(0, chars.length - 1);
+        let curX = x;
+        if (align === 'center') curX = x - total / 2;
+        else if (align === 'right') curX = x - total;
+        c.textAlign = 'left';
+        chars.forEach((ch, idx) => {
+          c.fillText(ch, curX, y);
+          curX += widths[idx] + spacing;
+        });
+      }
+
+      // Render pure artwork (used for export, previews, and editor base)
+      function renderArtwork(targetCtx, w, h) {
+        targetCtx.save();
+        targetCtx.scale(w / CANVAS_W, h / CANVAS_H);
+        drawBackground(targetCtx, CANVAS_W, CANVAS_H, state.bg);
+
+        for (const layer of state.layers) {
+          if (!layer.visible) continue;
+          targetCtx.save();
+          targetCtx.translate(layer.x, layer.y);
+          targetCtx.rotate(((layer.rotation || 0) * Math.PI) / 180);
+
+          if (layer.type === 'sticker') {
+            drawStickerVector(targetCtx, layer.stickerId, layer.size);
+          } else if (layer.type === 'image') {
+            const img = imageCache.get(layer.imageId);
+            if (img) {
+              targetCtx.drawImage(img, -layer.width / 2, -layer.height / 2, layer.width, layer.height);
+            }
+          } else if (layer.type === 'text') {
+            targetCtx.font = `${layer.bold ? 'bold ' : ''}${layer.fontSize}px ${layer.fontFamily}`;
+            targetCtx.fillStyle = layer.color;
+            targetCtx.textBaseline = 'middle';
+            targetCtx.shadowColor = 'rgba(0,0,0,0.22)';
+            targetCtx.shadowBlur = 12;
+            targetCtx.shadowOffsetY = 4;
+            const lines = String(layer.text || '').split('\n');
+            const lineH = layer.fontSize * 1.28;
+            const startY = -((lines.length - 1) * lineH) / 2;
+            const box = getLayerBox(layer, targetCtx);
+            const anchorX = layer.align === 'left' ? -box.w / 2 + 12 : layer.align === 'right' ? box.w / 2 - 12 : 0;
+            lines.forEach((line, idx) => {
+              drawTextWithSpacing(targetCtx, line, anchorX, startY + idx * lineH, layer.letterSpacing || 0, layer.align || 'center');
+            });
+          }
+
+          targetCtx.restore();
+        }
+        targetCtx.restore();
+      }
+
+      // Draw Safety Zone Overlay (Editor only — NEVER exported)
+      function drawSafeZoneOverlay(c) {
+        c.save();
+        // Top avatar/nickname occlusion zone
+        c.fillStyle = 'rgba(15, 23, 42, 0.28)';
+        c.fillRect(0, 0, CANVAS_W, 250);
+        c.strokeStyle = 'rgba(253, 230, 138, 0.85)';
+        c.lineWidth = 3;
+        c.setLineDash([12, 8]);
+        c.beginPath();
+        c.moveTo(0, 250);
+        c.lineTo(CANVAS_W, 250);
+        c.stroke();
+        c.setLineDash([]);
+        // Label pill
+        c.fillStyle = 'rgba(15, 23, 42, 0.72)';
+        c.beginPath();
+        c.roundRect(CANVAS_W / 2 - 190, 96, 380, 56, 28);
+        c.fill();
+        c.fillStyle = '#FDE68A';
+        c.font = 'bold 28px "PingFang SC", sans-serif';
+        c.textAlign = 'center';
+        c.textBaseline = 'middle';
+        c.fillText('顶部头像 / 昵称遮挡区', CANVAS_W / 2, 124);
+
+        // Simulated lower open-envelope curve & bottom occlusion zone
+        c.fillStyle = 'rgba(15, 23, 42, 0.26)';
+        c.beginPath();
+        c.moveTo(0, 920);
+        c.quadraticCurveTo(CANVAS_W / 2, 1085, CANVAS_W, 920);
+        c.lineTo(CANVAS_W, CANVAS_H);
+        c.lineTo(0, CANVAS_H);
+        c.closePath();
+        c.fill();
+        c.strokeStyle = 'rgba(253, 230, 138, 0.85)';
+        c.lineWidth = 3;
+        c.setLineDash([12, 8]);
+        c.beginPath();
+        c.moveTo(0, 920);
+        c.quadraticCurveTo(CANVAS_W / 2, 1085, CANVAS_W, 920);
+        c.stroke();
+        c.setLineDash([]);
+
+        // Simulated golden "開" button
+        const kx = CANVAS_W / 2, ky = 975, kr = 98;
+        c.fillStyle = 'rgba(251, 191, 36, 0.34)';
+        c.beginPath();
+        c.arc(kx, ky, kr, 0, Math.PI * 2);
+        c.fill();
+        c.strokeStyle = '#FDE68A';
+        c.lineWidth = 4;
+        c.setLineDash([10, 6]);
+        c.stroke();
+        c.setLineDash([]);
+        c.fillStyle = 'rgba(254, 243, 199, 0.92)';
+        c.font = 'bold 88px "Songti SC", "STKaiti", serif';
+        c.fillText('開', kx, ky + 4);
+
+        // Bottom hint label
+        c.fillStyle = 'rgba(15, 23, 42, 0.72)';
+        c.beginPath();
+        c.roundRect(CANVAS_W / 2 - 180, 1142, 360, 52, 26);
+        c.fill();
+        c.fillStyle = '#FDE68A';
+        c.font = 'bold 26px "PingFang SC", sans-serif';
+        c.fillText('底部文案 / 按钮遮挡区', CANVAS_W / 2, 1168);
+        c.restore();
+      }
+
+      // Draw Selection Box & Interactive Handles
+      function getHandlePositions(layer) {
+        const box = getLayerBox(layer);
+        const hw = box.w / 2;
+        const hh = box.h / 2;
+        return {
+          hw, hh,
+          corners: [
+            { id: 'nw', x: -hw, y: -hh },
+            { id: 'ne', x: hw, y: -hh },
+            { id: 'se', x: hw, y: hh },
+            { id: 'sw', x: -hw, y: hh },
+          ],
+          rotate: { id: 'rotate', x: 0, y: -hh - 48 },
+        };
+      }
+
+      function drawSelectionOverlay(c, layer) {
+        const { hw, hh, corners, rotate } = getHandlePositions(layer);
+        c.save();
+        c.translate(layer.x, layer.y);
+        c.rotate(((layer.rotation || 0) * Math.PI) / 180);
+
+        // Bounding border
+        c.strokeStyle = '#3B82F6';
+        c.lineWidth = 3;
+        c.strokeRect(-hw, -hh, hw * 2, hh * 2);
+
+        // Connector to rotate handle
+        c.beginPath();
+        c.moveTo(0, -hh);
+        c.lineTo(rotate.x, rotate.y);
+        c.stroke();
+
+        // Corner resize handles
+        corners.forEach(pt => {
+          c.fillStyle = '#FFFFFF';
+          c.strokeStyle = '#2563EB';
+          c.lineWidth = 3;
+          c.beginPath();
+          c.arc(pt.x, pt.y, 13, 0, Math.PI * 2);
+          c.fill();
+          c.stroke();
+        });
+
+        // Rotation handle
+        c.fillStyle = '#F59E0B';
+        c.strokeStyle = '#FFFFFF';
+        c.lineWidth = 3;
+        c.beginPath();
+        c.arc(rotate.x, rotate.y, 15, 0, Math.PI * 2);
+        c.fill();
+        c.stroke();
+        c.fillStyle = '#FFFFFF';
+        c.font = 'bold 16px sans-serif';
+        c.textAlign = 'center';
+        c.textBaseline = 'middle';
+        c.fillText('↻', rotate.x, rotate.y + 1);
+
+        c.restore();
+      }
+
+      function renderAll() {
+        ctx.clearRect(0, 0, CANVAS_W, CANVAS_H);
+        renderArtwork(ctx, CANVAS_W, CANVAS_H);
+
+        if (state.showSafeZone) {
+          drawSafeZoneOverlay(ctx);
+        }
+
+        const selected = state.layers.find(l => l.id === state.selectedId && l.visible);
+        if (selected) {
+          drawSelectionOverlay(ctx, selected);
+        }
+
+        // Real-time previews (pure artwork, no guides)
+        // Aspect-preserving cover crop for chat bubble preview
+        bubbleCtx.clearRect(0, 0, bubbleCanvas.width, bubbleCanvas.height);
+        bubbleCtx.save();
+        const bCover = document.createElement('canvas');
+        bCover.width = CANVAS_W;
+        bCover.height = CANVAS_H;
+        renderArtwork(bCover.getContext('2d'), CANVAS_W, CANVAS_H);
+        const targetRatio = bubbleCanvas.width / bubbleCanvas.height;
+        const srcH = CANVAS_W / targetRatio;
+        const srcY = Math.max(0, (CANVAS_H - srcH) * 0.42);
+        bubbleCtx.drawImage(bCover, 0, srcY, CANVAS_W, Math.min(srcH, CANVAS_H - srcY), 0, 0, bubbleCanvas.width, bubbleCanvas.height);
+        bubbleCtx.restore();
+        renderArtwork(popupCtx, popupCanvas.width, popupCanvas.height);
+
+        // Update chat bubble greeting text if a title layer exists
+        const firstText = state.layers.find(l => l.type === 'text' && l.visible && l.text.trim());
+        const bubbleTitle = document.getElementById('bubbleTitle');
+        bubbleTitle.textContent = firstText ? firstText.text.replace(/\n/g, ' ') : '恭喜发财，大吉大利';
+      }
+
+      // Apply Canvas Visual Zoom
+      function applyZoom() {
+        const displayW = Math.round(CANVAS_W * state.zoom);
+        const displayH = Math.round(CANVAS_H * state.zoom);
+        editorCanvas.style.width = `${displayW}px`;
+        editorCanvas.style.height = `${displayH}px`;
+        btnZoomReset.textContent = `${Math.round(state.zoom * 100)}%`;
+      }
+
+      function fitZoomToViewport() {
+        const rect = canvasViewport.getBoundingClientRect();
+        const availW = Math.max(260, rect.width - 48);
+        const availH = Math.max(360, rect.height - 76);
+        const z = Math.min(availW / CANVAS_W, availH / CANVAS_H, 0.56);
+        state.zoom = Math.max(0.24, Math.round(z * 100) / 100);
+        applyZoom();
+      }
+
+      // Pointer Coordinates Helper
+      function getCanvasPoint(e) {
+        const rect = editorCanvas.getBoundingClientRect();
+        return {
+          x: ((e.clientX - rect.left) / rect.width) * CANVAS_W,
+          y: ((e.clientY - rect.top) / rect.height) * CANVAS_H,
+        };
+      }
+
+      function toLocal(pt, layer) {
+        const dx = pt.x - layer.x;
+        const dy = pt.y - layer.y;
+        const rad = -((layer.rotation || 0) * Math.PI) / 180;
+        return {
+          x: dx * Math.cos(rad) - dy * Math.sin(rad),
+          y: dx * Math.sin(rad) + dy * Math.cos(rad),
+        };
+      }
+
+      function hitTestHandle(pt, layer) {
+        const local = toLocal(pt, layer);
+        const { corners, rotate } = getHandlePositions(layer);
+        const hitR = 26;
+        if (Math.hypot(local.x - rotate.x, local.y - rotate.y) <= hitR) return 'rotate';
+        for (const c of corners) {
+          if (Math.hypot(local.x - c.x, local.y - c.y) <= hitR) return c.id;
+        }
+        return null;
+      }
+
+      function hitTestLayer(pt, layer) {
+        const local = toLocal(pt, layer);
+        const box = getLayerBox(layer);
+        return Math.abs(local.x) <= box.w / 2 + 8 && Math.abs(local.y) <= box.h / 2 + 8;
+      }
+
+      // Canvas Direct Manipulation (Drag, Resize, Rotate)
+      let interaction = null;
+      editorCanvas.addEventListener('pointerdown', (e) => {
+        const pt = getCanvasPoint(e);
+        const sel = state.layers.find(l => l.id === state.selectedId && l.visible);
+
+        if (sel) {
+          const handle = hitTestHandle(pt, sel);
+          if (handle) {
+            editorCanvas.setPointerCapture(e.pointerId);
+            interaction = {
+              mode: handle === 'rotate' ? 'rotate' : 'resize',
+              layerId: sel.id,
+              startPt: pt,
+              startLayer: JSON.parse(JSON.stringify(sel)),
+              startDist: Math.hypot(pt.x - sel.x, pt.y - sel.y),
+              startAngle: Math.atan2(pt.y - sel.y, pt.x - sel.x),
+              changed: false,
+            };
+            return;
+          }
+        }
+
+        // Topmost layer hit test
+        let hit = null;
+        for (let i = state.layers.length - 1; i >= 0; i--) {
+          const l = state.layers[i];
+          if (l.visible && hitTestLayer(pt, l)) {
+            hit = l;
+            break;
+          }
+        }
+
+        if (hit) {
+          state.selectedId = hit.id;
+          editorCanvas.setPointerCapture(e.pointerId);
+          interaction = {
+            mode: 'move',
+            layerId: hit.id,
+            startPt: pt,
+            startX: hit.x,
+            startY: hit.y,
+            changed: false,
+          };
+          syncLayerSelectionUI();
+          renderAll();
+        } else {
+          state.selectedId = null;
+          syncLayerSelectionUI();
+          renderAll();
+        }
+      });
+
+      editorCanvas.addEventListener('pointermove', (e) => {
+        const pt = getCanvasPoint(e);
+        if (!interaction) {
+          // Hover cursor feedback
+          const sel = state.layers.find(l => l.id === state.selectedId && l.visible);
+          if (sel) {
+            const h = hitTestHandle(pt, sel);
+            if (h === 'rotate') { editorCanvas.style.cursor = 'grab'; return; }
+            if (h) { editorCanvas.style.cursor = 'nwse-resize'; return; }
+          }
+          let over = false;
+          for (let i = state.layers.length - 1; i >= 0; i--) {
+            if (state.layers[i].visible && hitTestLayer(pt, state.layers[i])) { over = true; break; }
+          }
+          editorCanvas.style.cursor = over ? 'move' : 'default';
+          return;
+        }
+
+        const layer = state.layers.find(l => l.id === interaction.layerId);
+        if (!layer) return;
+
+        if (interaction.mode === 'move') {
+          layer.x = interaction.startX + (pt.x - interaction.startPt.x);
+          layer.y = interaction.startY + (pt.y - interaction.startPt.y);
+          interaction.changed = true;
+        } else if (interaction.mode === 'rotate') {
+          const curAngle = Math.atan2(pt.y - layer.y, pt.x - layer.x);
+          const deltaDeg = ((curAngle - interaction.startAngle) * 180) / Math.PI;
+          layer.rotation = Math.round(interaction.startLayer.rotation + deltaDeg);
+          interaction.changed = true;
+        } else if (interaction.mode === 'resize') {
+          const curDist = Math.hypot(pt.x - layer.x, pt.y - layer.y);
+          const factor = Math.max(0.25, Math.min(4, curDist / Math.max(12, interaction.startDist)));
+          if (layer.type === 'sticker') {
+            layer.size = Math.max(40, Math.min(820, Math.round(interaction.startLayer.size * factor)));
+          } else if (layer.type === 'image') {
+            layer.width = Math.max(60, Math.min(1800, Math.round(interaction.startLayer.width * factor)));
+            layer.height = Math.max(60, Math.min(1800, Math.round(interaction.startLayer.height * factor)));
+          } else if (layer.type === 'text') {
+            layer.fontSize = Math.max(24, Math.min(180, Math.round(interaction.startLayer.fontSize * factor)));
+            document.getElementById('textSizeRange').value = layer.fontSize;
+            document.getElementById('textSizeLabel').textContent = `${layer.fontSize} px`;
+          }
+          interaction.changed = true;
+        }
+        renderAll();
+      });
+
+      editorCanvas.addEventListener('pointerup', () => {
+        if (interaction && interaction.changed) {
+          pushHistory();
+        }
+        interaction = null;
+      });
+      editorCanvas.addEventListener('pointercancel', () => { interaction = null; });
+
+      // Load Template
+      function applyTemplate(templateId, recordHistory = true) {
+        const tpl = TEMPLATES.find(t => t.id === templateId);
+        if (!tpl) return;
+        state.activeTemplateId = tpl.id;
+        state.bg = { ...tpl.bg, imageId: null };
+        state.layers = tpl.layers.map(l => ({ ...l, id: genId('layer') }));
+        state.selectedId = null;
+        if (recordHistory) pushHistory();
+        syncAllUI();
+        renderAll();
+      }
+
+      // Render Template Thumbnails
+      function renderTemplateGrid() {
+        const grid = document.getElementById('templateGrid');
+        grid.innerHTML = '';
+        TEMPLATES.forEach(tpl => {
+          const card = document.createElement('button');
+          card.type = 'button';
+          card.className = `group relative rounded-xl overflow-hidden border-2 transition text-left bg-gray-100 ${state.activeTemplateId === tpl.id ? 'border-red-600 ring-2 ring-red-200' : 'border-transparent hover:border-red-300'}`;
+          const c = document.createElement('canvas');
+          c.width = 160;
+          c.height = 214;
+          c.className = 'w-full block aspect-[957/1278]';
+          const tc = c.getContext('2d');
+          tc.save();
+          tc.scale(160 / CANVAS_W, 214 / CANVAS_H);
+          drawBackground(tc, CANVAS_W, CANVAS_H, tpl.bg);
+          for (const l of tpl.layers) {
+            if (!l.visible) continue;
+            tc.save();
+            tc.translate(l.x, l.y);
+            tc.rotate(((l.rotation || 0) * Math.PI) / 180);
+            if (l.type === 'sticker') drawStickerVector(tc, l.stickerId, l.size);
+            else if (l.type === 'text') {
+              tc.font = `${l.bold ? 'bold ' : ''}${l.fontSize}px ${l.fontFamily}`;
+              tc.fillStyle = l.color;
+              tc.textBaseline = 'middle';
+              tc.textAlign = 'center';
+              tc.fillText(l.text, 0, 0);
+            }
+            tc.restore();
+          }
+          tc.restore();
+
+          const label = document.createElement('div');
+          label.className = 'absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/75 to-transparent px-1.5 pt-4 pb-1 text-[11px] font-medium text-white truncate text-center';
+          label.textContent = tpl.name;
+
+          card.appendChild(c);
+          if (tpl.isNew) {
+            const tag = document.createElement('span');
+            tag.className = 'absolute top-1 left-1 px-1.5 py-0.5 rounded bg-amber-400 text-red-900 text-[9px] font-bold shadow-sm leading-none';
+            tag.textContent = '2027羊年';
+            card.appendChild(tag);
+          }
+          card.appendChild(label);
+          card.addEventListener('click', () => {
+            applyTemplate(tpl.id, true);
+            showToast(`已套用「${tpl.name}」模板`);
+          });
+          grid.appendChild(card);
+        });
+      }
+
+      // Render Sticker Picker
+      function renderStickerGrid() {
+        const grid = document.getElementById('stickerGrid');
+        grid.innerHTML = '';
+        STICKERS.forEach(st => {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'flex flex-col items-center justify-center gap-1 p-2 rounded-xl border border-gray-200 hover:border-red-300 bg-gradient-to-b from-red-700 to-red-900 text-white transition hover:scale-[1.03] shadow-sm';
+          const c = document.createElement('canvas');
+          c.width = 64;
+          c.height = 64;
+          c.className = 'w-11 h-11 block';
+          const sc = c.getContext('2d');
+          sc.translate(32, 32);
+          drawStickerVector(sc, st.id, 52);
+
+          const label = document.createElement('span');
+          label.className = 'text-[10px] font-medium text-amber-100';
+          label.textContent = st.name;
+
+          btn.appendChild(c);
+          btn.appendChild(label);
+          btn.addEventListener('click', () => {
+            const layer = {
+              id: genId('sticker'),
+              type: 'sticker',
+              stickerId: st.id,
+              name: st.name,
+              x: CANVAS_W / 2,
+              y: CANVAS_H * 0.44,
+              size: 190,
+              rotation: 0,
+              visible: true,
+            };
+            state.layers.push(layer);
+            state.selectedId = layer.id;
+            pushHistory();
+            syncLayerSelectionUI();
+            renderLayerList();
+            renderAll();
+            showToast(`已添加贴纸「${st.name}」`);
+          });
+          grid.appendChild(btn);
+        });
+      }
+
+      // Render Color & Gradient Swatches
+      function renderBgPresets() {
+        const gradWrap = document.getElementById('gradientPresets');
+        gradWrap.innerHTML = '';
+        GRADIENT_PRESETS.forEach(p => {
+          const b = document.createElement('button');
+          b.type = 'button';
+          b.title = p.name;
+          b.className = 'h-11 rounded-lg border border-black/10 shadow-sm hover:scale-105 transition';
+          b.style.background = p.mode === 'radial'
+            ? `radial-gradient(circle, ${p.start}, ${p.end})`
+            : p.mode === 'diagonal'
+              ? `linear-gradient(135deg, ${p.start}, ${p.end})`
+              : `linear-gradient(180deg, ${p.start}, ${p.end})`;
+          b.addEventListener('click', () => {
+            state.bg.type = 'gradient';
+            state.bg.start = p.start;
+            state.bg.end = p.end;
+            state.bg.mode = p.mode;
+            state.bg.imageId = null;
+            pushHistory();
+            syncBgUI();
+            renderAll();
+          });
+          gradWrap.appendChild(b);
+        });
+
+        const solidWrap = document.getElementById('solidPresets');
+        solidWrap.innerHTML = '';
+        SOLID_PRESETS.forEach(p => {
+          const b = document.createElement('button');
+          b.type = 'button';
+          b.title = p.name;
+          b.className = 'h-9 rounded-lg border border-black/10 shadow-sm hover:scale-105 transition';
+          b.style.backgroundColor = p.color;
+          b.addEventListener('click', () => {
+            state.bg.type = 'solid';
+            state.bg.start = p.color;
+            state.bg.end = p.color;
+            state.bg.imageId = null;
+            pushHistory();
+            syncBgUI();
+            renderAll();
+          });
+          solidWrap.appendChild(b);
+        });
+
+        const textSwatches = document.getElementById('textColorSwatches');
+        textSwatches.innerHTML = '';
+        TEXT_SWATCHES.forEach(col => {
+          const s = document.createElement('button');
+          s.type = 'button';
+          s.className = 'w-5 h-5 rounded-full border border-gray-300 hover:scale-110 transition';
+          s.style.backgroundColor = col;
+          s.addEventListener('click', () => {
+            const sel = state.layers.find(l => l.id === state.selectedId && l.type === 'text');
+            if (!sel) return;
+            sel.color = col;
+            document.getElementById('textColorInput').value = col;
+            pushHistory();
+            renderAll();
+          });
+          textSwatches.appendChild(s);
+        });
+      }
+
+      // Render Layer List
+      function renderLayerList() {
+        const list = document.getElementById('layerList');
+        list.innerHTML = '';
+        if (state.layers.length === 0) {
+          list.innerHTML = '<div class="text-center py-6 text-xs text-gray-400">当前画布暂无装饰图层</div>';
+          return;
+        }
+        // Reverse order (topmost layer shown first)
+        for (let i = state.layers.length - 1; i >= 0; i--) {
+          const l = state.layers[i];
+          const isSel = l.id === state.selectedId;
+          const row = document.createElement('div');
+          row.className = `flex items-center gap-2 px-2.5 py-2 rounded-lg border text-xs cursor-pointer transition ${isSel ? 'bg-red-50 border-red-300 text-red-900' : 'bg-white border-gray-200 hover:bg-gray-50 text-gray-700'}`;
+
+          const iconName = l.type === 'text' ? 'type' : l.type === 'image' ? 'image' : 'sparkles';
+          const labelText = l.type === 'text' ? (l.text.replace(/\n/g, ' ') || '空文字') : l.name;
+
+          row.innerHTML = `
+            <i data-lucide="${iconName}" class="w-3.5 h-3.5 shrink-0 ${isSel ? 'text-red-600' : 'text-gray-400'}"></i>
+            <span class="flex-1 truncate font-medium ${!l.visible ? 'opacity-45 line-through' : ''}">${escapeHtml(labelText)}</span>
+            <div class="flex items-center gap-0.5 shrink-0">
+              <button type="button" data-act="up" title="上移" class="p-1 rounded hover:bg-black/5 disabled:opacity-30" ${i === state.layers.length - 1 ? 'disabled' : ''}>
+                <i data-lucide="chevron-up" class="w-3.5 h-3.5"></i>
+              </button>
+              <button type="button" data-act="down" title="下移" class="p-1 rounded hover:bg-black/5 disabled:opacity-30" ${i === 0 ? 'disabled' : ''}>
+                <i data-lucide="chevron-down" class="w-3.5 h-3.5"></i>
+              </button>
+              <button type="button" data-act="toggle" title="${l.visible ? '隐藏' : '显示'}" class="p-1 rounded hover:bg-black/5">
+                <i data-lucide="${l.visible ? 'eye' : 'eye-off'}" class="w-3.5 h-3.5"></i>
+              </button>
+              <button type="button" data-act="del" title="删除" class="p-1 rounded hover:bg-red-100 text-red-600">
+                <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
+              </button>
+            </div>
+          `;
+
+          row.addEventListener('click', (e) => {
+            const btn = e.target.closest('button[data-act]');
+            if (btn) {
+              e.stopPropagation();
+              const act = btn.dataset.act;
+              if (act === 'up' && i < state.layers.length - 1) {
+                [state.layers[i], state.layers[i + 1]] = [state.layers[i + 1], state.layers[i]];
+                pushHistory();
+              } else if (act === 'down' && i > 0) {
+                [state.layers[i], state.layers[i - 1]] = [state.layers[i - 1], state.layers[i]];
+                pushHistory();
+              } else if (act === 'toggle') {
+                l.visible = !l.visible;
+                pushHistory();
+              } else if (act === 'del') {
+                state.layers.splice(i, 1);
+                if (state.selectedId === l.id) state.selectedId = null;
+                pushHistory();
+              }
+              syncLayerSelectionUI();
+              renderLayerList();
+              renderAll();
+              return;
+            }
+            state.selectedId = l.id;
+            syncLayerSelectionUI();
+            renderLayerList();
+            renderAll();
+          });
+
+          list.appendChild(row);
+        }
+        if (window.lucide) lucide.createIcons({ nodes: [list] });
+      }
+
+      // Sync UI helpers
+      function syncBgUI() {
+        document.getElementById('bgStartColor').value = state.bg.start;
+        document.getElementById('bgEndColor').value = state.bg.end;
+        document.querySelectorAll('.bg-mode-btn').forEach(b => {
+          const active = state.bg.type === 'gradient' && b.dataset.bgMode === state.bg.mode;
+          b.classList.toggle('bg-red-50', active);
+          b.classList.toggle('border-red-300', active);
+          b.classList.toggle('text-red-700', active);
+        });
+        document.querySelectorAll('.pattern-btn').forEach(b => {
+          const active = (state.bg.pattern || 'none') === b.dataset.pattern;
+          b.classList.toggle('bg-red-50', active);
+          b.classList.toggle('border-red-300', active);
+          b.classList.toggle('text-red-700', active);
+        });
+        document.getElementById('btnClearBgImage').classList.toggle('hidden', !state.bg.imageId);
+      }
+
+      function syncLayerSelectionUI() {
+        const sel = state.layers.find(l => l.id === state.selectedId);
+        const editorBox = document.getElementById('textEditorBox');
+        const emptyHint = document.getElementById('textEmptyHint');
+        if (sel && sel.type === 'text') {
+          editorBox.classList.remove('hidden');
+          emptyHint.classList.add('hidden');
+          document.getElementById('textContentInput').value = sel.text;
+          document.getElementById('textFontSelect').value = sel.fontFamily;
+          document.getElementById('textSizeRange').value = sel.fontSize;
+          document.getElementById('textSizeLabel').textContent = `${sel.fontSize} px`;
+          document.getElementById('textSpacingRange').value = sel.letterSpacing || 0;
+          document.getElementById('textSpacingLabel').textContent = `${sel.letterSpacing || 0} px`;
+          document.getElementById('textColorInput').value = sel.color;
+          const boldBtn = document.getElementById('btnTextBold');
+          boldBtn.classList.toggle('bg-red-50', !!sel.bold);
+          boldBtn.classList.toggle('border-red-300', !!sel.bold);
+          boldBtn.classList.toggle('text-red-700', !!sel.bold);
+          document.querySelectorAll('.align-btn').forEach(b => {
+            const active = (sel.align || 'center') === b.dataset.align;
+            b.classList.toggle('bg-white', active);
+            b.classList.toggle('text-red-600', active);
+            b.classList.toggle('shadow-sm', active);
+          });
+        } else {
+          editorBox.classList.add('hidden');
+          emptyHint.classList.remove('hidden');
+        }
+        renderLayerList();
+      }
+
+      function syncAllUI() {
+        syncBgUI();
+        syncLayerSelectionUI();
+        renderTemplateGrid();
+      }
+
+      // Tab Switching
+      document.querySelectorAll('.tab-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const tab = btn.dataset.tab;
+          document.querySelectorAll('.tab-btn').forEach(b => b.classList.toggle('active', b === btn));
+          document.querySelectorAll('.tab-panel').forEach(p => p.classList.toggle('hidden', p.id !== `panel-${tab}`));
+        });
+      });
+
+      // Top Toolbar Events
+      btnUndo.addEventListener('click', () => {
+        if (state.historyIndex > 0) {
+          state.historyIndex--;
+          restoreSnapshot(state.history[state.historyIndex]);
+          updateHistoryButtons();
+        }
+      });
+      btnRedo.addEventListener('click', () => {
+        if (state.historyIndex < state.history.length - 1) {
+          state.historyIndex++;
+          restoreSnapshot(state.history[state.historyIndex]);
+          updateHistoryButtons();
+        }
+      });
+      btnSafeZone.addEventListener('click', () => {
+        state.showSafeZone = !state.showSafeZone;
+        btnSafeZone.classList.toggle('bg-amber-50', state.showSafeZone);
+        btnSafeZone.classList.toggle('text-amber-800', state.showSafeZone);
+        btnSafeZone.classList.toggle('border-amber-200', state.showSafeZone);
+        btnSafeZone.classList.toggle('bg-white', !state.showSafeZone);
+        btnSafeZone.classList.toggle('text-gray-600', !state.showSafeZone);
+        btnSafeZone.classList.toggle('border-gray-200', !state.showSafeZone);
+        renderAll();
+      });
+
+      document.getElementById('btnZoomIn').addEventListener('click', () => {
+        state.zoom = Math.min(0.95, Math.round((state.zoom + 0.06) * 100) / 100);
+        applyZoom();
+      });
+      document.getElementById('btnZoomOut').addEventListener('click', () => {
+        state.zoom = Math.max(0.2, Math.round((state.zoom - 0.06) * 100) / 100);
+        applyZoom();
+      });
+      btnZoomReset.addEventListener('click', fitZoomToViewport);
+
+      // Text Creation & Live Editing
+      function addTextLayer(text, fontSize, y, bold, letterSpacing, name) {
+        const layer = {
+          id: genId('text'),
+          type: 'text',
+          name,
+          text,
+          x: CANVAS_W / 2,
+          y,
+          fontSize,
+          color: '#FDE68A',
+          fontFamily: '"STKaiti", "Kaiti SC", "KaiTi", "Songti SC", serif',
+          bold,
+          align: 'center',
+          letterSpacing,
+          rotation: 0,
+          visible: true,
+        };
+        state.layers.push(layer);
+        state.selectedId = layer.id;
+        pushHistory();
+        syncLayerSelectionUI();
+        renderAll();
+        showToast(`已添加${name}`);
+      }
+
+      document.getElementById('btnAddTitle').addEventListener('click', () => addTextLayer('新春大吉', 100, 620, true, 12, '主标题'));
+      document.getElementById('btnAddSubtitle').addEventListener('click', () => addTextLayer('万事胜意 · 喜乐常在', 44, 725, false, 6, '副标题'));
+      document.getElementById('btnAddGreeting').addEventListener('click', () => addTextLayer('愿新年胜旧年', 34, 800, false, 4, '祝福短句'));
+
+      document.getElementById('textContentInput').addEventListener('input', (e) => {
+        const sel = state.layers.find(l => l.id === state.selectedId && l.type === 'text');
+        if (!sel) return;
+        sel.text = e.target.value;
+        renderLayerList();
+        renderAll();
+      });
+      document.getElementById('textContentInput').addEventListener('change', pushHistory);
+
+      document.getElementById('textFontSelect').addEventListener('change', (e) => {
+        const sel = state.layers.find(l => l.id === state.selectedId && l.type === 'text');
+        if (!sel) return;
+        sel.fontFamily = e.target.value;
+        pushHistory();
+        renderAll();
+      });
+
+      document.getElementById('textSizeRange').addEventListener('input', (e) => {
+        const sel = state.layers.find(l => l.id === state.selectedId && l.type === 'text');
+        if (!sel) return;
+        sel.fontSize = Number(e.target.value);
+        document.getElementById('textSizeLabel').textContent = `${sel.fontSize} px`;
+        renderAll();
+      });
+      document.getElementById('textSizeRange').addEventListener('change', pushHistory);
+
+      document.getElementById('textSpacingRange').addEventListener('input', (e) => {
+        const sel = state.layers.find(l => l.id === state.selectedId && l.type === 'text');
+        if (!sel) return;
+        sel.letterSpacing = Number(e.target.value);
+        document.getElementById('textSpacingLabel').textContent = `${sel.letterSpacing} px`;
+        renderAll();
+      });
+      document.getElementById('textSpacingRange').addEventListener('change', pushHistory);
+
+      document.getElementById('textColorInput').addEventListener('input', (e) => {
+        const sel = state.layers.find(l => l.id === state.selectedId && l.type === 'text');
+        if (!sel) return;
+        sel.color = e.target.value;
+        renderAll();
+      });
+      document.getElementById('textColorInput').addEventListener('change', pushHistory);
+
+      document.getElementById('btnTextBold').addEventListener('click', () => {
+        const sel = state.layers.find(l => l.id === state.selectedId && l.type === 'text');
+        if (!sel) return;
+        sel.bold = !sel.bold;
+        pushHistory();
+        syncLayerSelectionUI();
+        renderAll();
+      });
+
+      document.querySelectorAll('.align-btn').forEach(b => {
+        b.addEventListener('click', () => {
+          const sel = state.layers.find(l => l.id === state.selectedId && l.type === 'text');
+          if (!sel) return;
+          sel.align = b.dataset.align;
+          pushHistory();
+          syncLayerSelectionUI();
+          renderAll();
+        });
+      });
+
+      document.getElementById('btnDeleteTextLayer').addEventListener('click', () => {
+        if (!state.selectedId) return;
+        state.layers = state.layers.filter(l => l.id !== state.selectedId);
+        state.selectedId = null;
+        pushHistory();
+        syncLayerSelectionUI();
+        renderAll();
+      });
+
+      // Background Controls
+      document.getElementById('bgStartColor').addEventListener('input', (e) => {
+        state.bg.start = e.target.value;
+        state.bg.imageId = null;
+        renderAll();
+      });
+      document.getElementById('bgStartColor').addEventListener('change', pushHistory);
+
+      document.getElementById('bgEndColor').addEventListener('input', (e) => {
+        state.bg.type = 'gradient';
+        state.bg.end = e.target.value;
+        state.bg.imageId = null;
+        syncBgUI();
+        renderAll();
+      });
+      document.getElementById('bgEndColor').addEventListener('change', pushHistory);
+
+      document.querySelectorAll('.bg-mode-btn').forEach(b => {
+        b.addEventListener('click', () => {
+          state.bg.type = 'gradient';
+          state.bg.mode = b.dataset.bgMode;
+          pushHistory();
+          syncBgUI();
+          renderAll();
+        });
+      });
+
+      document.querySelectorAll('.pattern-btn').forEach(b => {
+        b.addEventListener('click', () => {
+          state.bg.pattern = b.dataset.pattern;
+          pushHistory();
+          syncBgUI();
+          renderAll();
+        });
+      });
+
+      document.getElementById('btnClearLayers').addEventListener('click', () => {
+        if (state.layers.length === 0) return;
+        state.layers = [];
+        state.selectedId = null;
+        pushHistory();
+        syncLayerSelectionUI();
+        renderAll();
+        showToast('已清空全部装饰图层');
+      });
+
+      // File Upload Logic
+      let uploadMode = 'overlay';
+      const fileInput = document.getElementById('fileInput');
+      const dropZone = document.getElementById('dropZone');
+
+      document.getElementById('btnUploadOverlay').addEventListener('click', () => {
+        uploadMode = 'overlay';
+        fileInput.click();
+      });
+      document.getElementById('btnUploadBg').addEventListener('click', () => {
+        uploadMode = 'bg';
+        fileInput.click();
+      });
+      dropZone.addEventListener('click', () => {
+        uploadMode = 'overlay';
+        fileInput.click();
+      });
+      dropZone.addEventListener('dragover', (e) => {
+        e.preventDefault();
+        dropZone.classList.add('border-red-500', 'bg-red-50');
+      });
+      dropZone.addEventListener('dragleave', () => {
+        dropZone.classList.remove('border-red-500', 'bg-red-50');
+      });
+      dropZone.addEventListener('drop', (e) => {
+        e.preventDefault();
+        dropZone.classList.remove('border-red-500', 'bg-red-50');
+        const file = e.dataTransfer.files && e.dataTransfer.files[0];
+        if (file) handleImageFile(file, uploadMode);
+      });
+      fileInput.addEventListener('change', (e) => {
+        const file = e.target.files && e.target.files[0];
+        if (file) handleImageFile(file, uploadMode);
+        fileInput.value = '';
+      });
+
+      document.getElementById('btnClearBgImage').addEventListener('click', () => {
+        state.bg.imageId = null;
+        pushHistory();
+        syncBgUI();
+        renderAll();
+        showToast('已移除背景图片');
+      });
+
+      function handleImageFile(file, mode) {
+        if (!file.type.startsWith('image/')) {
+          showToast('请上传 PNG / JPG / WebP 图片', 'alert-circle');
+          return;
+        }
+        const reader = new FileReader();
+        reader.onload = (ev) => {
+          const img = new Image();
+          img.onload = () => {
+            const imgId = genId('img');
+            imageCache.set(imgId, img);
+            state.uploadedImages.push({ id: imgId, name: file.name, dataUrl: ev.target.result });
+            renderUploadedList();
+            if (mode === 'bg') {
+              state.bg.imageId = imgId;
+              pushHistory();
+              syncBgUI();
+              renderAll();
+              showToast('已铺满设为背景图');
+            } else {
+              addImageLayer(imgId, file.name, img);
+            }
+          };
+          img.src = ev.target.result;
+        };
+        reader.readAsDataURL(file);
+      }
+
+      function addImageLayer(imgId, name, img) {
+        const maxDim = 520;
+        const scale = Math.min(maxDim / img.width, maxDim / img.height, 1);
+        const layer = {
+          id: genId('imglayer'),
+          type: 'image',
+          imageId: imgId,
+          name: name.replace(/\.[^.]+$/, '').slice(0, 14) || '上传图片',
+          x: CANVAS_W / 2,
+          y: CANVAS_H * 0.45,
+          width: Math.round(img.width * scale),
+          height: Math.round(img.height * scale),
+          rotation: 0,
+          visible: true,
+        };
+        state.layers.push(layer);
+        state.selectedId = layer.id;
+        pushHistory();
+        syncLayerSelectionUI();
+        renderAll();
+        showToast('已添加图片图层');
+      }
+
+      function renderUploadedList() {
+        const wrap = document.getElementById('uploadedListWrap');
+        const list = document.getElementById('uploadedList');
+        if (state.uploadedImages.length === 0) {
+          wrap.classList.add('hidden');
+          return;
+        }
+        wrap.classList.remove('hidden');
+        list.innerHTML = '';
+        state.uploadedImages.forEach(item => {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.title = `点击添加「${item.name}」到画布`;
+          btn.className = 'aspect-square rounded-lg overflow-hidden border border-gray-200 hover:border-red-400 bg-gray-100';
+          btn.innerHTML = `<img src="${item.dataUrl}" alt="${escapeHtml(item.name)}" class="w-full h-full object-cover" />`;
+          btn.addEventListener('click', () => {
+            const img = imageCache.get(item.id);
+            if (img) addImageLayer(item.id, item.name, img);
+          });
+          list.appendChild(btn);
+        });
+      }
+
+      // Format Selection
+      document.querySelectorAll('.format-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.exportFormat = btn.dataset.format;
+          document.querySelectorAll('.format-btn').forEach(b => {
+            const active = b.dataset.format === state.exportFormat;
+            b.classList.toggle('bg-red-50', active);
+            b.classList.toggle('text-red-700', active);
+            b.classList.toggle('border-red-300', active);
+            b.classList.toggle('bg-white', !active);
+            b.classList.toggle('text-gray-700', !active);
+            b.classList.toggle('border-gray-200', !active);
+          });
+        });
+      });
+
+      // Pure Export with Auto-Compression to ≤ 500 KB
+      function canvasToBlobAsync(c, mime, quality) {
+        return new Promise(resolve => c.toBlob(resolve, mime, quality));
+      }
+
+      document.getElementById('btnExport').addEventListener('click', async () => {
+        const exportCanvas = document.createElement('canvas');
+        exportCanvas.width = CANVAS_W;
+        exportCanvas.height = CANVAS_H;
+        const eCtx = exportCanvas.getContext('2d');
+        // Render strictly pure artwork (no selection box, no safe zone, no "開" button)
+        renderArtwork(eCtx, CANVAS_W, CANVAS_H);
+
+        let finalMime = state.exportFormat;
+        let finalQuality = 0.94;
+        let blob = await canvasToBlobAsync(exportCanvas, finalMime, finalQuality);
+        let noteMsg = '';
+
+        // Auto-compress if > 500 KB
+        if (blob && blob.size > MAX_BYTES) {
+          if (finalMime === 'image/png') {
+            finalMime = 'image/jpeg';
+            noteMsg = '原 PNG 超过 500KB，已自动转为高清 JPG 压缩至规范体积。';
+          } else {
+            noteMsg = '原图超过 500KB，已自动优化画质至规范体积。';
+          }
+          for (let q = 0.92; q >= 0.45; q -= 0.05) {
+            finalQuality = Number(q.toFixed(2));
+            blob = await canvasToBlobAsync(exportCanvas, 'image/jpeg', finalQuality);
+            if (blob && blob.size <= MAX_BYTES) break;
+          }
+        }
+
+        if (!blob) {
+          showToast('导出失败，请重试', 'alert-circle');
+          return;
+        }
+
+        const rawName = (document.getElementById('coverNameInput').value || '微信红包封面').trim();
+        const safeName = rawName.replace(/[\\/:*?"<>|]/g, '_');
+        const ext = finalMime === 'image/png' ? 'png' : 'jpg';
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = `${safeName}.${ext}`;
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        setTimeout(() => URL.revokeObjectURL(url), 1500);
+
+        const kb = (blob.size / 1024).toFixed(1);
+        const resBox = document.getElementById('exportResult');
+        resBox.classList.remove('hidden');
+        document.getElementById('exportSpec').textContent = `${CANVAS_W}×${CANVAS_H} px · ${ext.toUpperCase()}`;
+        document.getElementById('exportSize').textContent = `${kb} KB`;
+        const noteEl = document.getElementById('exportNote');
+        if (noteMsg) {
+          noteEl.textContent = noteMsg;
+          noteEl.classList.remove('hidden');
+        } else {
+          noteEl.classList.add('hidden');
+        }
+        showToast(`已导出 ${safeName}.${ext} (${kb} KB)`);
+      });
+
+      // Keyboard Shortcuts
+      document.addEventListener('keydown', (e) => {
+        const tag = (e.target.tagName || '').toLowerCase();
+        const inInput = tag === 'input' || tag === 'textarea' || tag === 'select';
+        if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'z' && !inInput) {
+          e.preventDefault();
+          if (e.shiftKey) btnRedo.click(); else btnUndo.click();
+          return;
+        }
+        if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'y' && !inInput) {
+          e.preventDefault();
+          btnRedo.click();
+          return;
+        }
+        if (inInput || !state.selectedId) return;
+        const sel = state.layers.find(l => l.id === state.selectedId);
+        if (!sel) return;
+        if (e.key === 'Delete' || e.key === 'Backspace') {
+          e.preventDefault();
+          state.layers = state.layers.filter(l => l.id !== sel.id);
+          state.selectedId = null;
+          pushHistory();
+          syncLayerSelectionUI();
+          renderAll();
+          return;
+        }
+        const step = e.shiftKey ? 10 : 2;
+        if (e.key === 'ArrowLeft') { e.preventDefault(); sel.x -= step; pushHistory(); renderAll(); }
+        if (e.key === 'ArrowRight') { e.preventDefault(); sel.x += step; pushHistory(); renderAll(); }
+        if (e.key === 'ArrowUp') { e.preventDefault(); sel.y -= step; pushHistory(); renderAll(); }
+        if (e.key === 'ArrowDown') { e.preventDefault(); sel.y += step; pushHistory(); renderAll(); }
+      });
+
+      // Resize Handler
+      window.addEventListener('resize', fitZoomToViewport);
+
+      // Initialize App
+      renderBgPresets();
+      renderStickerGrid();
+      applyTemplate('sheep-golden-2027', true);
+      fitZoomToViewport();
+      if (window.lucide) lucide.createIcons();
+    })();
+  </script>
 </body>
 </html>
